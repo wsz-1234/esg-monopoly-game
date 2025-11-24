@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>♻️ESG 永續大富翁 (影片背景版)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blobs">
+    <div class="blob"></div>
+    <div class="blob"></div>
+    <div class="blob"></div>
+    <div class="blob"></div>
+    <div class="blob"></div>
+    <div class="blob"></div>
+    <div class="blob"></div>
+</div>
+    <audio id="audio-click" src="https://taira-komori.net/sound_os2/game01/select01.mp3" preload="auto"></audio>
+    <audio id="audio-dice" src="https://taira-komori.net/sound_os2/daily01/rolling_pencil.mp3" preload="auto"></audio>
+    <audio id="audio-coin" src="https://taira-komori.net/sound_os2/game01/poka01.mp3" preload="auto"></audio>
+    <audio id="audio-eco" src="https://taira-komori.net/sound_os2/game01/powerup03.mp3" preload="auto"></audio>
+    <audio id="audio-carbon" src="https://taira-komori.net/sound_os2/playing01/drum1.mp3" preload="auto"></audio>
+    <audio id="audio-card" src="https://taira-komori.net/sound_os2/game01/jump09.mp3" preload="auto"></audio>
+    <audio id="audio-win" src="https://taira-komori.net/sound_os2/event01/clapping_short.mp3" preload="auto"></audio>
+    <audio id="audio-lose" src="https://taira-komori.net/sound_os2/game01/blip01.mp3" preload="auto"></audio>
+    <audio id="audio-jail" src="https://taira-komori.net/sound_os2/arms01/small_explosion2.mp3" preload="auto"></audio>
+
+    <div id="video-background-layer" class="video-background">
+        <video id="site-video-bg" autoplay loop muted playsinline>
+            <source src="solar_background.mp4" type="video/mp4">
+            您的瀏覽器不支援影片背景。
+        </video>
+    </div>
+
+    <div id="loading-screen" class="screen active">
+    <h1>ESG 永續大富翁</h1>
+    
+    <div class="progress-bar">
+        <div class="progress"></div>
+    </div>
+    
+    <p>載入永續資料中...</p>
+    </div>
+
+    <div id="main-menu-overlay" class="screen">
+        <div id="main-menu" class="main-menu-content-style">
+            <h1>ESG 永續大富翁</h1>
+            <p>目標：達成最高的永續價值指數 (SVI)</p>
+            <button onclick="showScreen('setup')">開始新遊戲</button>
+            <button onclick="showModal('rules-modal')">遊戲說明</button>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="screen">
+        <h2>遊戲設定</h2>
+        
+        <div class="player-count-selection">
+            <h4>選擇玩家人數：</h4>
+            <button class="player-count-btn active" data-count="2">2 人</button>
+            <button class="player-count-btn" data-count="3">3 人</button>
+            <button class="player-count-btn" data-count="4">4 人</button>
+        </div>
+        
+        <div class="rounds-input-area">
+            <label for="max-turns-input" style="font-weight: bold; margin-bottom: 5px;">想玩的回合數：</label>
+            <input type="number" id="max-turns-input" value="20" min="10" max="100" style="padding: 10px; border-radius: 8px; border: 1px solid #ccc; width: 100px; text-align: center; font-size: 1.1em;">
+            <p style="font-size: 0.9em; color: #6c757d; margin-top: 5px;"></p>
+        </div>
+
+        <div id="player-setup-area" class="setup-area">
+        </div>
+        <div class="setup-controls">
+            <button class="secondary-btn" onclick="showScreen('mainMenu')">返回主選單</button>
+            <button id="start-game-btn" onclick="startGame()">確認設定並開始遊戲</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="player-info-container">
+            <h3>企業儀表板</h3>
+        </div>
+
+        <div id="game-area">
+            <div id="game-board">
+                <div class="board-center">
+                    <h2 id="turn-info">回合 1 / 20</h2>
+                    <h3 id="current-player-turn">輪到 </h3>
+                    <div class="dice-container"> <dice-cube id="dice-1"></dice-cube>
+                        <dice-cube id="dice-2"></dice-cube>
+                    </div>
+                    <div id="game-controls">
+                        <button id="roll-dice-btn" onclick="rollDice()">擲骰子 🎲</button>
+                        <button id="action-btn" class="hidden" onclick="doAction()">執行動作</button>
+                        <button id="end-turn-btn" class="hidden" onclick="endTurn()">結束回合 ➡️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-log-container">
+             <div id="svi-ranking-container">
+                 <h3>📈 SVI 即時排名</h3>
+                 <div id="svi-ranking">
+                 </div>
+             </div>
+             <h3>遊戲日誌</h3>
+            <div id="game-log">
+                <p class="system">[系統] 歡迎來到 ESG 永續大富翁！</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="property-action-modal" class="modal">
+        <div class="modal-content decision-content">
+            <h3 id="property-modal-title"></h3>
+            <p id="property-modal-desc"></p>
+            <div class="decision-buttons">
+                <button id="property-btn-buy" class="buy-btn">購買</button>
+                <button id="property-btn-skip" class="secondary-btn">放棄 (結束回合)</button>
+            </div>
+            <p id="property-modal-impact"></p>
+        </div>
+    </div>
+    
+    <div id="recycle-match-modal" class="modal">
+      <div class="modal-content recycle-match-content">
+        <h3 id="recycle-match-title">♻️ 點擊連線回收物</h3>
+        <div id="game-intro">
+            <h3>🌍 遊戲介紹</h3>
+            <p>在這個永續挑戰中，你將扮演一位「資源回收小達人」，學習如何正確分類不同的回收物！</p>
+            <ul>
+                <li>遊戲會隨機出現 4 種回收物與 4 種分類名稱。</li>
+                <li>點擊左邊的「圖片」，再點右邊對應的「分類文字」進行連線。</li>
+                <li>點擊線條可以刪除錯誤連線。</li>
+                <li>點「完成作答」後，將結算分數。</li>
+            </ul>
+            <h3>🎯 遊戲目的</h3>
+            <p>學習正確回收分類方式，理解環保的重要性，成為守護地球的一份子！</p>
+        </div>
+
+        <button id="start-btn">開始遊戲</button> 
+
+        <div id="match-game-area" style="display:none;">
+          <div class="images-column"></div>
+          <canvas id="match-lines"></canvas>
+          <div class="labels-column"></div>
+        </div>
+
+        <button id="complete-btn" style="display:none;">完成作答</button>
+        <div id="match-result"></div>
+        <button id="match-cancel-btn" class="secondary-btn" style="display:none;" onclick="closeRecycleMatch(false)">取消 (罰款 $2000)</button>
+
+      </div>
+    </div>
+
+
+    <div id="quiz-modal" class="modal">
+        <div class="modal-content">
+            <h3>🧠 ESG 隨堂考</h3>
+            
+            <div id="quiz-difficulty-select">
+                </div>
+            
+            <div id="quiz-question-area" class="hidden">
+                <p id="quiz-question">問題...</p>
+                <div id="quiz-options">
+                </div>
+                <p id="quiz-result"></p>
+                <button id="quiz-confirm-btn" class="hidden" onclick="closeModal('quiz-modal', true)">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="decision-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="decision-title">企業決策</h3>
+            <p id="decision-desc">描述...</p>
+            <div class="decision-buttons">
+                <button id="decision-btn-a">選項 A</button> <button id="decision-btn-b">選項 B</button> </div>
+        </div>
+    </div>
+
+    <div id="all-player-event-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="all-event-title">🌍 社會事件 (全體影響)</h3>
+            <p id="all-event-desc">描述...</p>
+            <button onclick="closeModal('all-player-event-modal', true)">確認</button>
+        </div>
+    </div>
+
+    <div id="knowledge-modal" class="modal">
+        <div class="modal-content knowledge-card-content">
+            <h2><span id="knowledge-icon">📗</span> 環保知識卡</h2>
+            <h3 id="knowledge-title"></h3>
+            <p id="knowledge-content" class="knowledge-content-text"></p>
+            <button onclick="closeModal('knowledge-modal', true)">我學到了 (確認)</button>
+        </div>
+    </div>
+    
+    <div id="random-event-modal" class="modal">
+        <div class="modal-content random-event-content">
+            <div class="card-container">
+                <div id="random-event-card" class="random-card"> 
+                    <div class="card-front">
+                        <p class="card-text">機會/懲罰卡</p>
+                        <p class="card-icon">❓</p>
+                    </div>
+                    <div class="card-back">
+                        <h3 id="random-event-title">抽取事件卡...</h3>
+                        <p id="random-event-desc">請點擊卡片翻開</p>
+                        <div id="random-event-effect"></div>
+                    </div>
+                </div>
+            </div>
+            <button id="random-event-confirm-btn" class="hidden" onclick="closeModal('random-event-modal', true)">確認影響</button>
+        </div>
+    </div>
+    <div id="rest-modal" class="modal">
+    <div class="modal-content rest-content">
+        <div class="rest-icon-container">
+            <span class="rest-icon">🧘</span>
+            <span class="rest-leaf">🍃</span>
+        </div>
+        <h3 style="color: #2e7d32; margin: 10px 0;">企業反思時刻</h3>
+        <p id="rest-modal-desc" style="font-size: 1.2em; line-height: 1.6;">正在檢討營運策略...</p>
+        <div id="rest-effect-display" style="margin-top: 15px; padding: 10px; background: #e8f5e9; border-radius: 8px; font-weight: bold; color: #1b5e20;">
+            </div>
+        <button onclick="closeModal('rest-modal', true)" style="background: #4caf50; margin-top: 20px;">感到煥然一新 (確認)</button>
+    </div>
+</div>
+
+    <div id="win-modal" class="modal">
+        <canvas id="fireworks-canvas"></canvas>
+        <div class="modal-content">
+            <h2>🏆 遊戲結束！</h2>
+            <h3 id="winner-name">冠軍是...</h3>
+            <p id="winner-score">SVI 指數：0</p>
+            <div id="final-ranking">
+                </div>
+            <button onclick="window.location.reload()">重新開始</button>
+        </div>
+    </div>
+
+    <div id="rules-modal" class="modal">
+        <div class="modal-content rules-content">
+            <h2>🌍 遊戲說明</h2>
+            <p><strong>背景：</strong> 歡迎來到《ESG 永續大富翁》，您將扮演企業 CEO，在未來的地球中平衡「經濟利益」與「環境永續」。</p>
+            <p><strong>🎯 目標：</strong> 在設定的回合數內（預設 20 回合），取得最高的 <strong>永續價值指數 (SVI)</strong>！</p>
+            <p><strong>🧮 SVI 計算公式：</strong></p>
+            <div class="svi-formula">
+                SVI = (環保分 × 2) + (金錢 × 0.1) − (碳排 × 1.5)
+            </div>
+            <p><strong>🏆 勝利條件：</strong> SVI 最高的玩家勝出。若同分，則以「碳排最低」者為勝。</p>
+            <p><strong>🎲 雙骰：</strong> 擲出兩顆相同的骰子 (Doubles)，您可以再擲一次！但請注意，連續擲出 3 次雙骰，您將因「碳排超標」被送入污染監獄。</p>
+            <p><strong>🏭 污染監獄：</strong> 您必須擲出雙骰、支付罰款或停留 3 回合才能離開。</p>
+            <p><strong>🧩 互動格：</strong> 棋盤上有「ESG 問答」、「企業決策」、「真實挑戰」等互動格，請依指示完成，以學習 ESG 知識並做出策略決策。</p>
+            <button onclick="closeModal('rules-modal', false)">我瞭解了</button>
+        </div>
+    </div>
+
+    <div id="animation-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

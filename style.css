@@ -1,0 +1,4461 @@
+/* =======================================
+// === style.css (修正影片與主選單層級) ===
+// ======================================= */
+
+:root {
+    /* GDD 顏色主題 */
+    --color-primary: #008080; /* 永續綠 */
+    --color-secondary: #3cb371; /* 亮綠 */
+    --color-accent: #ff6347; /* 警告紅 (污染/監獄) */
+    --color-bg: #f0fdfc;
+    --color-text: #2c3e50;
+    --color-white: #ffffff;
+    --color-light-gray: #f8f9fa;
+    --color-dark-gray: #343a40;
+    
+    /* GDD 資源顏色 */
+    --color-money: #daa520; /* 金錢 */
+    --color-eco: #3cb371;   /* 環保分 (Sustain) */
+    --color-carbon: #7d7d7d; /* 碳排 (Carbon) */
+
+    /* 棋盤佈局 */
+    --board-size: 800px;
+    --tile-corner: calc(var(--board-size) / 7);
+    --tile-side: calc((var(--board-size) - (2 * var(--tile-corner))) / 9);
+    
+    --dice-size: 60px;
+    --pawn-size: 24px;
+}
+
+/* --- 基本樣式 --- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+h1, h2, h3, h4 {
+    color: var(--color-primary);
+    margin: 0 0 10px 0;
+}
+
+button {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+    border: none;
+    padding: 12px 24px;
+    margin: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+button:hover:not(:disabled) {
+    background-color: #2e8b57;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+}
+button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+button.danger-btn { background-color: var(--color-accent); }
+button.danger-btn:hover { background-color: #d9534f; }
+button.secondary-btn { background-color: #6c757d; }
+button.secondary-btn:hover { background-color: #5a6268; }
+
+.hidden { display: none !important; }
+
+/* --- 畫面控制 --- */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-bg);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.5s;
+    /* 遊戲畫面在開始後需要這個素色背景 */
+    background-color: var(--color-light-gray); 
+}
+.screen.active {
+    display: flex;
+    opacity: 1;
+    z-index: 5; /* 統一所有畫面層級，高於影片層 */
+}
+
+/* --- 影片背景樣式 --- */
+#video-background-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* 最低層 */
+    overflow: hidden;
+    /* 主選單的遮罩已移到 #main-menu-overlay */
+    transition: opacity 1.0s ease;
+    pointer-events: none; 
+}
+
+#video-background-layer video {
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); 
+}
+
+/* 隱藏影片層的類別 */
+#video-background-layer.hide-video {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* --- 主選單樣式 (遮罩和文字) --- */
+
+/* 主選單外層的遮罩容器 (應用半透明效果) */
+#main-menu-overlay {
+    background: rgba(0, 0, 0, 0.4); /* 半透明黑色遮罩 */
+}
+
+/* 主選單內容的樣式 */
+.main-menu-content-style { 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    /* 確保內容背景透明，讓遮罩生效 */
+    background-color: transparent; 
+    
+    /* 核心：設定文字顏色 */
+    color: white !important; 
+    text-align: center;
+    padding: 20px;
+}
+.main-menu-content-style h1, .main-menu-content-style p {
+    /* 覆蓋可能衝突的顏色，設為白色 */
+    color: white !important; 
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.8); 
+}
+
+/* --- 載入畫面 --- */
+.loader {
+    border: 8px solid #f3f3f3;
+    border-top: 8px solid var(--color-primary);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 2s linear infinite;
+    margin: 20px 0;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* --- 遊戲設定 (保留) --- */
+#setup-screen {
+    gap: 20px;
+}
+.player-count-selection {
+    display: flex;
+    gap: 10px;
+    background: var(--color-white);
+    padding: 10px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+.player-count-selection h4 {
+    margin: 0;
+    margin-right: 15px;
+    align-self: center;
+}
+.player-count-selection button {
+    background-color: #ddd;
+    color: var(--color-text);
+    padding: 10px 15px;
+    font-size: 1em;
+}
+.player-count-selection button.active {
+    background-color: var(--color-primary);
+    color: white;
+}
+.setup-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px 0;
+    max-width: 90vw;
+}
+.player-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 300px;
+    border-top: 5px solid #ccc; 
+}
+.player-card h4 {
+    margin-top: 0;
+    font-size: 1.3em;
+}
+.player-card label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+.player-card input[type="text"] {
+    display: block;
+    width: 90%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1em;
+}
+.character-select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+.character-card-mini {
+    padding: 10px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+.character-card-mini:hover {
+    background: #f9f9f9;
+}
+.character-card-mini.selected {
+    border-color: var(--color-primary);
+    background-color: #f0fdfc;
+    box-shadow: 0 0 10px rgba(0,128,128,0.3);
+}
+.character-card-mini .icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 5px;
+}
+.character-card-mini h5 {
+    margin: 0;
+    font-size: 1em;
+    color: var(--color-dark-gray);
+}
+
+
+/* --- 遊戲主畫面 (GDD 佈局) --- */
+#game-screen {
+    flex-direction: row; 
+    justify-content: center; 
+    padding: 20px;
+    gap: 20px; 
+    background-color: var(--color-light-gray);
+    width: 100vw;
+    height: 100vh;
+    box-sizing: border-box;
+    align-items: flex-start; 
+}
+
+#current-player-turn {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+/* GDD 🎨 1: 中央區域 */
+#game-area {
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    justify-content: center;
+    gap: 15px; 
+}
+
+/* GDD 🎨 1: 企業儀表板 (還原為原樣式) */
+#player-info-container {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+    max-height: calc(100vh - 40px); 
+    background: var(--color-white);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.player-info-card {
+    background-color: var(--color-light-gray);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 10px solid #ccc;
+    transition: all 0.3s ease;
+    border: none; 
+}
+.player-info-card.active-player {
+    transform: scale(1.03);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    background-color: var(--color-white);
+    border: none; 
+    border-left: 10px solid var(--player-color, #ccc);
+}
+.player-name-display {
+    font-weight: bold;
+    font-size: 1.3em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.player-stats p {
+    margin: 8px 0;
+    font-size: 1em;
+    font-weight: 500;
+}
+.player-stats .value {
+    font-weight: bold;
+    float: right;
+}
+.player-stats p.stat-money .value { color: var(--color-money); }
+.player-stats p.stat-eco .value { color: var(--color-eco); }
+.player-stats p.stat-carbon .value { color: var(--color-carbon); }
+.player-stats p.stat-svi {
+    font-size: 1.1em;
+    border-top: 1px solid #eee;
+    padding-top: 8px;
+    margin-top: 10px;
+}
+.player-stats p.stat-svi .value { color: var(--color-primary); }
+.player-stats p.stat-jail .value { color: var(--color-accent); }
+
+
+/* GDD 🎨 1: 遊戲日誌與排名 (還原為原樣式) */
+#game-log-container {
+    width: 320px; 
+    max-height: calc(100vh - 40px); 
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+/* SVI 即時排名樣式 */
+#svi-ranking-container {
+    background-color: var(--color-white);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 10px;
+}
+#svi-ranking h3 {
+    margin-bottom: 5px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+}
+#svi-ranking .rank-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 0.95em;
+    border-bottom: 1px dotted #eee;
+}
+#svi-ranking .rank-item:last-child {
+    border-bottom: none;
+}
+.rank-item-info {
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+}
+.rank-item-info span:first-child {
+    font-weight: bold;
+    margin-right: 5px;
+}
+.rank-item-svi {
+    font-weight: bold;
+    color: var(--color-primary);
+}
+
+
+#game-log {
+    flex-grow: 1;
+    background-color: var(--color-white);
+    padding: 15px;
+    border-radius: 12px;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column-reverse;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+#game-log p {
+    margin: 5px 0;
+    padding: 5px;
+    border-bottom: 1px dotted #eee;
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+#game-log p.system { color: #888; }
+#game-log p.roll { font-weight: bold; color: var(--color-primary); }
+#game-log p.event-good { color: #2e8b57; }
+#game-log p.event-bad { color: var(--color-accent); }
+#game-log p.turn { color: #17a2b8; font-weight: bold; background: #f0f8ff; padding: 8px; border-radius: 4px; }
+#game-log p.invest { color: #843c0c; }
+#game-log p.jail { color: var(--color-accent); font-weight: bold; }
+
+
+/* --- 棋盤 (保留簡潔外觀和懸停功能) --- */
+/* --- 棋盤容器 (整體外觀) --- */
+#game-board {
+    width: var(--board-size);
+    height: var(--board-size);
+    display: grid;
+    grid-template-columns: var(--tile-corner) repeat(9, var(--tile-side)) var(--tile-corner);
+    grid-template-rows: var(--tile-corner) repeat(9, var(--tile-side)) var(--tile-corner);
+    gap: 1px; /* 增加一點點縫隙，讓木塊之間有區隔感 */
+    
+    /* [新風格] 深色底色，填補縫隙 */
+    background-color: #2d1e12; 
+    
+    /* [新風格] 厚實的深胡桃木外框 */
+    border: 12px solid #3e2723;
+    border-radius: 8px; /* 稍微圓潤的邊角，像打磨過的木頭 */
+    
+    /* [新風格] 強烈的外部陰影，製造放在桌上的立體感 */
+    box-shadow: 
+        0 20px 40px rgba(0,0,0,0.5), /* 桌面投影 */
+        inset 0 0 10px rgba(0,0,0,0.3); /* 內發光，增加厚度感 */
+        
+    position: relative;
+    box-sizing: content-box; /* 確保邊框加在外面 */
+}
+.tile {
+    /* 1. 木頭背景 */
+    background-color: #e6c288;
+   background-image: 
+        repeating-linear-gradient(
+            90deg, 
+            transparent 0px, 
+            transparent 10px, 
+            rgba(139, 69, 19, 0.05) 10px, 
+            rgba(139, 69, 19, 0.05) 12px
+        );
+    
+    /* 2. 邊框：深咖啡色縫隙 */
+    border: 1px solid #5d4037; /* 深咖啡邊線 */
+    margin: -1px 0 0 -1px;
+    padding: 15px 2px 2px 2px;
+    /* 3. 立體感：讓每一格像一塊凸起的木板 */
+    box-shadow: 
+        inset 1px 1px 0 rgba(255, 255, 255, 0.5), /* 左上亮邊 */
+        inset -1px -1px 0 rgba(0, 0, 0, 0.1);     /* 右下暗邊 */
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    position: relative;
+    cursor: pointer;
+    box-sizing: border-box;
+    overflow: visible !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.6);
+    
+}
+.tile:hover,
+.tile.show-popover {
+    z-index: 999; /* 確保浮起來蓋在其他格子上 */
+    transform: scale(1.05);
+    background-color: #ffe4b5; 
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    border: 2px solid #3e2723;
+}
+.tile:hover {
+    z-index: 100;
+    transform: translateY(-2px);
+    background-color: #ffe4b5; 
+    border: 2px solid #3e2723;
+}
+
+/* 確保角落地塊有圓角 (保留) */
+#space-0 { border-bottom-left-radius: 18px; }
+#space-10 { border-bottom-right-radius: 18px; }
+#space-20 { border-top-right-radius: 18px; }
+#space-30 { border-top-left-radius: 18px; }
+
+
+/* ==================================================
+   === 📐 參考優良範本的排版設定 (Compact Layout) ===
+   ================================================== */
+
+/* 1. 內容容器：緊湊排列 */
+.tile-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 1px; /* 極小的內距 */
+    gap: 1px;     /* 元素間距縮到最小 */
+}
+
+/* 2. 圖示：縮小至 1.6em (原本太大佔空間) */
+.tile-icon {
+    font-size: 1.6em !important; /* 關鍵縮小 */
+    margin: 0;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+    line-height: 1.2;
+}
+
+/* 3. 名稱：縮小字體但加粗 (確保不換行且看得到) */
+.tile-name {
+    font-size: 0.65em !important; /* 縮小字體，讓長標題能塞進去 */
+    font-weight: 800 !important;  /* 極粗體，彌補字小的問題 */
+    line-height: 1.1;
+    text-align: center;
+    color: #2c3e50;
+    
+    /* 確保文字不會撐開寬度 */
+    word-break: break-word;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* 4. 價格：跟著縮小 */
+.tile-price {
+    font-size: 0.6em !important;
+    color: #7f8c8d;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+/* 5. (重要) 移除之前的絕對定位修正 */
+/* 如果你之前貼過 position: absolute 的修正代碼，請將其刪除或用下面這段覆蓋 */
+#space-11 .tile-price, #space-12 .tile-price, #space-13 .tile-price, 
+#space-14 .tile-price, #space-15 .tile-price, #space-16 .tile-price, 
+#space-17 .tile-price, #space-18 .tile-price, #space-19 .tile-price,
+#space-31 .tile-price, #space-32 .tile-price, #space-33 .tile-price, 
+#space-34 .tile-price, #space-35 .tile-price, #space-36 .tile-price, 
+#space-37 .tile-price, #space-38 .tile-price, #space-39 .tile-price {
+    position: static !important; /* 恢復自然流動 */
+    transform: none !important;
+    background: none !important;
+    padding: 0 !important;
+}
+.tile-id { display: none; } 
+
+/* 角落地塊調整 */
+.tile-corner {
+    background-color: #e0e0e0;
+}
+.tile-corner .tile-icon { font-size: 3.5em; }
+.tile-corner .tile-name { font-size: 1.0em; }
+
+
+/* 擁有者標記 */
+.tile-owner-marker { 
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 15px; 
+    background-color: transparent; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.9em; 
+    color: white; 
+    z-index: 20; 
+}
+.property-color-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    z-index: 1;
+}
+.tile[data-owner] .property-color-bar {
+    background-color: var(--owner-color) !important;
+}
+
+
+/* --- 棋子樣式 (還原為基礎圓形) --- */
+.pawn {
+    position: absolute;
+    width: var(--pawn-size);
+    height: var(--pawn-size);
+    border-radius: 50%;
+    font-size: calc(var(--pawn-size) * 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease-in-out;
+}
+
+
+/* --- 懸停/點擊解釋框 (Explanation Popover) --- */
+/* --- 懸停/點擊解釋框 (Explanation Popover) 美化版 --- */
+.tile::after {
+    /* 內容來源 */
+    content: var(--popover-content);
+    
+    /* === 1. 視覺樣式優化 === */
+    background: rgba(255, 255, 255, 0.95); /* 改為半透明白底 */
+    color: #333; /* 深色文字 */
+    border: 1px solid var(--color-primary); /* 加上主題色邊框 */
+    border-radius: 12px; /* 圓角 */
+    padding: 15px 20px;
+    
+    /* 字體設定 */
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: left;
+    white-space: pre-wrap; /* 支援換行 */
+    
+    /* 陰影讓它浮起來 */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    
+    /* === 2. 位置設定 === */
+    position: absolute;
+    bottom: 100%; /* 顯示在格子上方 */
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px) scale(0.9); /* 初始稍微縮小 */
+    margin-bottom: 12px; /* 留出箭頭空間 */
+    
+    /* 尺寸限制 */
+    min-width: 180px;
+    max-width: 260px;
+    width: max-content;
+    z-index: 999; /* 確保在最上層 */
+    
+    /* === 3. 動畫效果 === */
+    opacity: 0;
+    visibility: hidden; /* 隱藏時不佔位 */
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 彈跳動畫 */
+    pointer-events: none; /* 讓滑鼠不會點到提示框本身 */
+}
+
+/* 新增：下方的小三角形箭頭 */
+.tile::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-5px); /* 微調位置 */
+    border-width: 8px;
+    border-style: solid;
+    /* 上方有顏色，其他透明，形成倒三角 */
+    border-color: var(--color-primary) transparent transparent transparent;
+    
+    /* 初始狀態隱藏 */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s;
+    z-index: 999;
+    margin-bottom: -1px; /* 接合處微調 */
+}
+
+/* === 4. 觸發邏輯：只有在 .show-popover 狀態下才顯示 (移除 :hover) === */
+.tile.show-popover::after,
+.tile.show-popover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0) scale(1); /* 浮現並放大回正常 */
+}
+
+/* === 5. 內容定義 (保持不變，但移除 hover 觸發器) === */
+.tile[data-cost]:not([data-price]).show-popover {
+    --popover-content: attr(data-name-full) '\A' '--- 費用 ---' '\A' '費用: ' attr(data-cost) '!';
+}
+
+.tile[data-price][data-rent].show-popover {
+    --popover-content: attr(data-name-full) '\A' '--- 投資細節 ---' '\A' '購買: ' attr(data-price) '\A' '租金: ' attr(data-rent) '\A' 'Eco: ' attr(data-sustain) '\A' '碳排: ' attr(data-carbon);
+}
+
+.tile:not([data-price]):not([data-cost]).show-popover {
+     --popover-content: attr(data-name-full);
+}
+
+
+/* 棋盤中心 (保留) */
+.board-center {
+    grid-area: 2 / 2 / 11 / 11;
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    justify-content: center; 
+    
+    /* 草綠色絨布底 */
+    background-color: #4a6b42; 
+    background-image: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+
+    /* === 關鍵：內陰影製造「凹陷感」 === */
+    box-shadow: 
+        inset 5px 5px 15px rgba(0,0,0,0.6),  /* 左上深陰影 */
+        inset -2px -2px 5px rgba(255,255,255,0.1); /* 右下微反光 */
+    
+    /* 與周圍格子的邊界 */
+    border: 4px solid #3e2723; /* 深咖啡色分隔線 */
+    
+    padding: 20px;
+    gap: 15px;
+    z-index: 1;
+}
+
+/* 讓中心文字呈現金屬質感 */
+.board-center h2, 
+.board-center h3 {
+    color: #e6c288; /* 淺金木色 */
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 5px 15px;
+    border: 1px solid rgba(230, 194, 136, 0.3);
+    border-radius: 4px;
+}
+.dice-container {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+#game-controls {
+    margin-top: 15px; 
+    display: flex;
+    gap: 10px;
+    z-index: 5;
+}
+
+/* --- 3D 骰子 Web Component 樣式 (還原為基礎樣式) --- */
+dice-cube {
+    --dice-size: 60px; 
+    width: var(--dice-size);
+    height: var(--dice-size);
+    flex-shrink: 0; 
+    position: relative; 
+}
+.dice-cube-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    perspective: calc(var(--dice-size) * 5); 
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+}
+.cube {
+    width: var(--dice-size); 
+    height: var(--dice-size); 
+    position: absolute; 
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--dice-size) / -2));
+}
+.cube__face {
+    position: absolute;
+    width: var(--dice-size);
+    height: var(--dice-size);
+    background: #fff;
+    border: 2px solid #ddd; 
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: var(--dice-size);
+    font-size: 2em;
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+    backface-visibility: hidden;
+}
+.cube__face svg {
+    width: 100%;
+    height: 100%;
+    padding: 5px; 
+    box-sizing: border-box;
+}
+
+.cube__face--front  { transform: rotateY(  0deg) translateZ(calc(var(--dice-size) / 2)); } 
+.cube__face--back   { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); } 
+.cube__face--right  { transform: rotateY( 90deg) translateZ(calc(var(--dice-size) / 2)); } 
+.cube__face--left   { transform: rotateY(-90deg) translateZ(calc(var(--dice-size) / 2)); } 
+.cube__face--top    { transform: rotateX( 90deg) translateZ(calc(var(--dice-size) / 2)); } 
+.cube__face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); } 
+
+
+/* --- 彈出視窗 (Modal) --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 200;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+}
+.modal.active { display: flex; }
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.modal-content {
+    background-color: #fefefe;
+    padding: 30px; 
+    border: 1px solid #888;
+    border-radius: 12px; 
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* --- NEW: 地產購買/動作 Modal 樣式 (保留) --- */
+#property-action-modal .decision-buttons {
+    margin-top: 20px;
+    gap: 15px;
+}
+#property-modal-title {
+    font-size: 1.8em;
+    color: var(--color-primary);
+    margin-bottom: 10px;
+}
+#property-modal-desc {
+    font-size: 1.1em;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    color: #555;
+}
+#property-modal-impact {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px dashed #eee;
+    font-size: 1em;
+    color: #888;
+}
+#property-btn-buy {
+    background-color: var(--color-money);
+    flex: 1;
+}
+#property-btn-buy:hover {
+    background-color: #b8860b;
+}
+#property-btn-skip {
+    flex: 1;
+}
+
+
+/* (GDD v3) ESG 問答 Modal (保留) */
+#quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+}
+.quiz-option-btn {
+    background-color: #f0f0f0;
+    color: var(--color-text);
+}
+.quiz-option-btn:not(:disabled):hover {
+    background-color: #e0e0e0;
+}
+.quiz-option-btn.correct {
+    background-color: var(--color-eco);
+    color: white;
+}
+.quiz-option-btn.wrong {
+    background-color: var(--color-accent);
+    color: white;
+}
+.quiz-option-btn:disabled:not(.correct) {
+    opacity: 0.6;
+}
+#quiz-result {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin: 10px 0;
+}
+.quiz-result-correct { color: var(--color-eco); }
+.quiz-result-wrong { color: var(--color-accent); }
+
+/* (GDD v3) 企業決策 Modal (保留) */
+.decision-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+.decision-buttons button {
+    flex: 1;
+    font-size: 0.9em;
+    padding: 15px 10px;
+    line-height: 1.4;
+}
+#decision-btn-a {
+    background-color: var(--color-eco);
+}
+#decision-btn-a:hover {
+    background-color: #2e8b57;
+}
+#decision-btn-b {
+    background-color: #6c757d;
+}
+#decision-btn-b:hover {
+    background-color: #5a6268;
+}
+
+/* (GDD) 結算畫面 (SVI) (保留) */
+#final-ranking {
+    margin: 20px 0;
+    text-align: left;
+}
+#final-ranking .rank-item {
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    background-color: #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1em;
+}
+#final-ranking .rank-item:first-child {
+    font-weight: bold;
+    background-color: #fffacd;
+    border: 2px solid gold;
+}
+.rank-item span { font-weight: 500; }
+.rank-item span.svi-score { font-weight: bold; color: var(--color-primary); }
+
+/* (GDD) 遊戲說明 Modal (保留) */
+.rules-content {
+    text-align: left;
+    max-width: 600px;
+}
+.rules-content p {
+    font-size: 1.1em;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+.svi-formula {
+    background: #e6f7f1;
+    border: 1px solid var(--color-primary);
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: center;
+    margin: 10px 0;
+}
+
+/* --- GDD v4 新增 Modals 樣式 (保留) --- */
+
+/* 知識卡 Modal */
+.knowledge-card-content {
+    max-width: 400px;
+    padding: 30px;
+    border: 5px solid var(--color-primary);
+}
+.knowledge-card-content h2 {
+    color: var(--color-text);
+    margin-bottom: 5px;
+}
+#knowledge-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+}
+.knowledge-content-text {
+    font-size: 1.1em;
+    line-height: 1.5;
+    background: var(--color-light-gray);
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+/* 機會/懲罰卡 Modal (含動畫) */
+.random-event-content {
+    max-width: 400px;
+}
+.card-container {
+    width: 250px;
+    height: 350px;
+    perspective: 1000px;
+    margin: 20px auto;
+    cursor: pointer;
+}
+.random-card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.0s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    border-radius: 15px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.random-card.card-flip-animation {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+.card-front {
+    background-color: var(--color-primary);
+    color: white;
+}
+.card-back {
+    background-color: white;
+    transform: rotateY(180deg);
+    color: var(--color-text);
+    text-align: center;
+}
+.card-text { margin: 0; }
+.card-icon { font-size: 5rem; margin-top: 10px; }
+
+/* 卡片結果顏色 */
+.random-card.card-good .card-back { border: 5px solid var(--color-eco); }
+.random-card.card-bad .card-back { border: 5px solid var(--color-accent); }
+#random-event-effect {
+    margin-top: 15px;
+    font-size: 1.0em;
+    line-height: 1.6;
+    color: #555;
+    font-weight: normal;
+}
+
+/* --- 動畫特效 (浮動文字) --- */
+#animation-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+}
+.floating-text {
+    position: absolute;
+    font-size: 1.5em;
+    font-weight: bold;
+    opacity: 1;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.8); 
+    animation: floatUp 2s ease-out forwards;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    50% { opacity: 1; } 
+    100% { transform: translateY(-100px); opacity: 0; }
+}
+/* --- NEW: 回收連連看 Modal 樣式 (整合您提供的樣式) --- */
+
+#recycle-match-modal .modal-content {
+    /* 覆蓋主 Modal 樣式，使用連連看專屬美學 */
+    background: #f0f4ef;
+    padding: 25px 35px;
+    border-radius: 16px;
+    width: 900px;
+    max-width: 95%; 
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    text-align: center;
+    position: relative;
+    animation: none; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+#recycle-match-modal h2 {
+    color: #0B6E4F;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+#game-intro {
+    background: #E3E6D5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    color: #333;
+    text-align: left;
+    max-height: 240px;
+    overflow-y: auto;
+    line-height: 1.6;
+    width: 100%;
+    box-sizing: border-box;
+}
+#start-btn, #complete-btn {
+    /* 使用連連看專屬綠色 */
+    background: #0B6E4F;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+#match-game-area {
+    /* 修正：讓遊戲區域佔滿寬度並設定高度，讓 Canvas 有空間繪製 */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    margin-top: 20px;
+    width: 100%;
+    height: 400px; /* 設定固定高度或使用 min-height */
+}
+.images-column, .labels-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 5;
+    position: relative;
+}
+.images-column img {
+    width: 120px;
+    height: 80px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    object-fit: cover;
+    transition: transform 0.2s, border-color 0.2s;
+}
+.images-column img.selected {
+    border-color: #0B6E4F;
+    transform: scale(1.05);
+}
+.labels-column .label-item, .labels-column div { 
+    width: 120px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E3E6D5;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    font-size: 16px;
+    transition: background 0.2s, border-color 0.2s;
+}
+.labels-column .label-item.selected {
+    border-color: #0B6E4F;
+    background: #d4edda;
+}
+
+#match-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    /* 關鍵修正：讓 Canvas 填滿父元素，JS 才能抓到正確尺寸 */
+    width: 100%; 
+    height: 100%;
+    pointer-events: none;
+}
+#match-result {
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #0B6E4F;
+    min-height: 30px;
+}
+/* -- Quiz Difficulty Styles -- */
+#quiz-difficulty-select {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 20px;
+    background: var(--color-light-gray);
+    border-radius: 8px;
+}
+#quiz-difficulty-select button {
+    background-color: var(--color-secondary);
+}
+#quiz-question-area {
+    margin-top: 15px;
+}
+/* *** NEW: 影片背景樣式 *** */
+#video-background-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* 比 screen 畫面低 */
+    overflow: hidden;
+    /* 新增半透明遮罩，讓主選單文字清晰 */
+    background: rgba(0, 0, 0, 0.45); 
+    transition: opacity 1.0s ease;
+    pointer-events: none; /* 讓點擊穿透到下面的元素 */
+}
+
+#video-background-layer video {
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* 居中 */
+}
+
+/* 隱藏影片層的類別 */
+#video-background-layer.hide-video {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* *** NEW: 調整主選單畫面樣式 (在影片背景之上，且透明) *** */
+#main-menu {
+    /* 讓背景透明，以便看到影片 */
+    background-color: transparent; 
+    color: white; 
+}
+#main-menu h1, #main-menu p {
+    color: white;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.8); /* 增加文字陰影，確保在影片上清晰 */
+}
+
+/* *** NEW: 調整遊戲畫面樣式 (使用素色背景) *** */
+#game-screen {
+
+    /* 使用您原本的素色背景 (這裡使用 #f8f9fa 或純白) */
+    background-color: var(--color-light-gray); 
+    /* 或使用純白：background-color: white; */
+    /* ... (其他不變) ... */
+}
+/* =======================================
+   === 主選單最終優化：清透水晶風格 ===
+   ======================================= */
+
+/* 1. 重置主選單的外層遮罩 */
+#main-menu-overlay {
+    background: transparent !important; 
+    pointer-events: none; 
+}
+
+/* 2. 核心容器：清透毛玻璃水晶卡片 */
+#loading-screen,
+#main-menu {
+    pointer-events: auto; 
+    background-color: rgba(255, 255, 255, 0.25) !important;
+    backdrop-filter: blur(12px); 
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 24px; 
+    box-shadow: 0 10px 40px rgba(0, 60, 40, 0.2);
+    width: fit-content;
+    min-width: 340px;
+    padding: 45px 65px;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    flex-direction: column; 
+    align-items: center;
+    justify-content: center;
+}
+
+/* 3. 標題：強化立體感與可讀性 */
+#loading-screen h1,
+#main-menu h1 {
+    color: #ffffff !important; 
+    font-size: 4.2em; 
+    font-weight: 900; 
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    white-space: nowrap; 
+    text-shadow: 
+        2px 2px 0px #005f73, 
+        0px 0px 15px rgba(0, 0, 0, 0.3); 
+}
+
+/* 4. 副標題：膠囊樣式 */
+#main-menu p {
+    font-size: 1.2em;
+    color: #005f73 !important; 
+    background: rgba(255, 255, 255, 0.85); 
+    padding: 8px 24px;
+    border-radius: 50px;
+    margin-bottom: 35px;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-shadow: none !important; 
+}
+
+/* 5. 按鈕：改成「白底」最吸睛 */
+#main-menu button {
+    background: #ffffff !important; 
+    color: #00738C !important; 
+    border: 3px solid #ffffff !important; 
+    padding: 14px 50px;
+    font-size: 1.4em;
+    font-weight: 800;
+    border-radius: 50px;
+    width: 100%; 
+    margin: 8px 0;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15); 
+}
+
+/* 滑鼠移過去的效果 */
+#main-menu button:hover {
+    background: #00738C !important; 
+    color: #ffffff !important; 
+    border-color: #00738C !important;
+    transform: translateY(-4px) scale(1.02); 
+    box-shadow: 0 10px 25px rgba(0, 115, 140, 0.4); 
+}
+
+/* 針對載入畫面的微調 */
+#loading-screen .loader {
+    border-color: #f3f3f3;
+    border-top-color: #ffffff; 
+}
+#loading-screen p {
+    color: white;
+    font-weight: bold;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+/* =======================================
+   === 遊戲設定畫面：英雄卡牌風格 (Hero Card Style) ===
+   ======================================= */
+
+/* 1. 背景升級：科技光感漸層 */
+#setup-screen {
+    /* 使用豐富的藍綠漸層，營造 ESG 科技感 */
+    background: linear-gradient(135deg, #e0f7fa 0%, #80deea 50%, #4dd0e1 100%) !important;
+    /* 加上一點點紋理 (選用) */
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.4) 0%, transparent 20%) !important;
+    padding: 40px 20px;
+    gap: 30px;
+}
+
+#setup-screen h2 {
+    font-size: 3em;
+    color: #006064; /* 深青色 */
+    text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+    margin-bottom: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* 2. 玩家人數膠囊：更立體 */
+.player-count-selection {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 4px solid #fff;
+    box-shadow: 0 10px 25px rgba(0, 100, 100, 0.1);
+    border-radius: 50px;
+    padding: 15px 25px;
+}
+
+.player-count-btn.active {
+    background: linear-gradient(to bottom, #00bcd4, #0097a7);
+    box-shadow: 0 5px 15px rgba(0, 188, 212, 0.4);
+    transform: scale(1.1);
+    border: 2px solid #fff;
+}
+
+/* 3. 玩家卡片：變成「英雄卡牌」 */
+.setup-area {
+    gap: 40px; /* 卡片間距拉大 */
+}
+
+.player-card {
+    background: #fff;
+    width: 320px;
+    border-radius: 30px;
+    /* 移除舊邊框，改用光影 */
+    border: none;
+    border-top: none; 
+    /* 強烈的立體陰影 */
+    box-shadow: 
+        0 20px 50px rgba(0, 96, 100, 0.15),
+        inset 0 0 0 6px rgba(255, 255, 255, 0.5); /* 內發光 */
+    padding: 25px;
+    position: relative;
+    overflow: visible; /* 讓頭像可以突出去 */
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 頂部裝飾條 (取代原本的 border-top) */
+.player-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 40%;
+    height: 8px;
+    background: var(--color-bg-gradient); /* 預設顏色 */
+    border-radius: 0 0 10px 10px;
+    background-color: inherit; /* 會繼承 inline style 的 border-color */
+}
+
+/* 標題 */
+.player-card h4 {
+    text-align: center;
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: #f0f4f8;
+    padding: 8px;
+    border-radius: 12px;
+}
+
+/* 名字輸入框：遊戲風格 */
+.player-card input[type="text"] {
+    background: #f1f8e9;
+    border: 2px solid #c5e1a5;
+    border-radius: 50px;
+    text-align: center;
+    font-size: 1.2em;
+    color: #33691e;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+}
+.player-card input[type="text"]:focus {
+    background: #fff;
+    border-color: #7cb342;
+    box-shadow: 0 0 0 4px rgba(124, 179, 66, 0.2);
+}
+
+/* 4. 角色選擇網格：變成大圖示按鈕 */
+.character-select-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.character-card-mini {
+    height: 110px; /* 加高 */
+    background: #ffffff;
+    border: 2px solid #eee;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+}
+
+/* Icon 巨大化：看起來像公仔 */
+.character-card-mini .icon {
+    font-size: 3.5em;
+    margin-bottom: 5px;
+    filter: drop-shadow(0 4px 0px rgba(0,0,0,0.1)); /* 貼紙感陰影 */
+    transform: scale(1);
+    transition: transform 0.3s;
+}
+
+.character-card-mini:hover .icon {
+    transform: scale(1.2) rotate(5deg); /* 懸停時晃動 */
+}
+
+.character-card-mini h5 {
+    font-size: 0.9em;
+    color: #7f8c8d;
+    font-weight: bold;
+}
+
+/* 選中狀態：發光 + 顏色邊框 */
+.character-card-mini.selected {
+    background: #fff;
+    border-width: 4px;
+    border-color: currentColor !important; /* JS 會設定顏色 */
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* 選中時的背景光暈 */
+.character-card-mini.selected::after {
+    content: '✔';
+    position: absolute;
+    top: -10px; right: -10px;
+    background: #2ecc71;
+    color: white;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    animation: popIn 0.3s;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0); }
+    80% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* 5. 開始按鈕：巨大的 3D 按鈕 */
+#start-game-btn {
+    background: linear-gradient(to bottom, #2ecc71, #27ae60);
+    border-bottom: 6px solid #1e8449; /* 3D 厚度 */
+    border-radius: 50px;
+    padding: 15px 80px;
+    font-size: 1.8em;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    transition: all 0.1s;
+    margin-top: 20px;
+}
+
+#start-game-btn:active {
+    transform: translateY(4px); /* 按下效果 */
+    border-bottom-width: 2px;
+    box-shadow: none;
+}
+
+#start-game-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 10px 20px rgba(46, 204, 113, 0.4);
+}
+/* =======================================
+   === 新增：載入進度條動畫 (取代旋轉圈圈) ===
+   ======================================= */
+
+/* 1. 隱藏舊的旋轉動畫 (以防萬一沒刪乾淨) */
+.loader {
+    display: none !important;
+}
+
+/* 2. 進度條外框 (容器) */
+.progress-bar {
+    width: 100%;          /* 填滿卡片寬度 */
+    max-width: 280px;     /* 限制最大寬度，比較好看 */
+    height: 16px;         /* 高度 */
+    background-color: rgba(0, 0, 0, 0.1); /* 深色半透明軌道，適應玻璃背景 */
+    border-radius: 50px;  /* 圓角膠囊狀 */
+    overflow: hidden;     /* 確保內部進度不溢出 */
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2); /* 內部陰影，增加立體感 */
+    margin: 20px 0;       /* 上下間距 */
+    border: 1px solid rgba(255, 255, 255, 0.3); /* 淡淡的白邊框 */
+}
+
+/* 3. 進度條本體 (會動的部分) */
+.progress {
+    height: 100%;
+    width: 0;
+    border-radius: 50px;
+    
+    /* 使用 ESG 主題漸層色：從深藍綠(#00738C) 到 亮綠色(#2ecc71) */
+    /* 如果您想要原本教學的藍粉色，可改為：linear-gradient(90deg, #99CCFF, #FFB2FF) */
+    background: linear-gradient(90deg, #00738C, #2ecc71);
+    
+    /* 套用動畫：名稱 時長 曲線 無限循環 */
+    animation: load 3s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(46, 204, 113, 0.5); /* 讓進度條發光 */
+}
+
+/* 4. 動畫關鍵影格 (0% -> 100% -> 0%) */
+@keyframes load {
+   0% {
+       width: 0;
+       opacity: 0.5;
+   }
+   50% {
+       width: 100%;
+       opacity: 1;
+   }
+   100% {
+       width: 0;
+       opacity: 0.5;
+       /* 改變方向讓它看起來是從右邊縮回去，或者重置 */
+       margin-left: 100%; 
+   }
+}
+/* =======================================
+   === 版面強制修復 (Layout Fix) ===
+   ======================================= */
+
+/* 1. 改用 Grid 網格系統，讓排列更聰明 */
+.setup-area {
+    display: grid !important; /* 強制使用網格 */
+    
+    /* 預設：在大螢幕上顯示 4 欄 (1列4張) */
+    grid-template-columns: repeat(4, 1fr); 
+    
+    gap: 20px !important; /* 縮小間距，讓畫面更緊湊 */
+    width: 96% !important; /* 允許使用更多螢幕空間 */
+    max-width: 1400px !important; /* 限制最大寬度 */
+    justify-items: center; /* 卡片在格子內置中 */
+    margin: 20px auto !important;
+}
+
+/* 2. 卡片尺寸彈性化 */
+.player-card {
+    width: 100% !important; /* 寬度跟隨網格 */
+    max-width: 300px !important; /* 但最大不超過 300px (原本 320px 太寬了) */
+    min-width: 240px; /* 防止縮太小 */
+    
+    /* 修正內距，讓卡片看起來不會太擠 */
+    padding: 20px 15px !important; 
+    
+    /* 確保邊框和裝飾條不會跑版 */
+    box-sizing: border-box;
+}
+
+/* 3. 響應式調整：當螢幕寬度小於 1250px 時 (一般筆電) */
+/* 強制變成 2x2 的方陣，這樣比「上3下1」好看非常多 */
+@media (max-width: 1250px) {
+    .setup-area {
+        grid-template-columns: repeat(2, 1fr); /* 變成 2 欄 */
+        max-width: 700px !important; /* 縮小總寬度讓 2x2 居中 */
+    }
+}
+
+/* 4. 手機版：變成單欄 */
+@media (max-width: 650px) {
+    .setup-area {
+        grid-template-columns: 1fr; /* 1 欄 */
+    }
+}
+
+/* --- 微調輸入框與標題，適應稍微變窄的卡片 --- */
+.player-card h4 {
+    font-size: 1.5em !important; /* 字體稍微縮小一點點以防換行 */
+    white-space: nowrap;
+}
+
+.player-card input[type="text"] {
+    width: 100% !important;
+    font-size: 1.1em !important;
+}
+
+/* --- 修正角色選擇小卡片的排列 --- */
+/* 確保在卡片變窄時，裡面的 2x2 選項依然整齊 */
+.character-select-grid {
+    gap: 8px !important; /* 選項間距縮小 */
+}
+.character-card-mini {
+    height: 95px !important; /* 高度稍微縮減 */
+    padding: 5px !important;
+}
+.character-card-mini .icon {
+    font-size: 2.8em !important; /* Icon 稍微縮小適應 */
+}
+/* =======================================
+   === 角色選擇互動強化 (Selection Juicy Fix) ===
+   ======================================= */
+
+/* 1. 讓選中的角色有「彩色背景」，而不只是邊框 */
+.character-card-mini.selected {
+    /* 移除原本單調的白底 */
+    background: transparent; 
+    
+    /* 讓邊框更粗，像遊戲卡牌 */
+    border-width: 3px;
+    
+    /* 加上微微上浮的效果 */
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* 針對不同角色給予專屬的背景光暈 (利用 CSS 屬性選擇器) */
+
+/* 綠能先鋒 (pioneer) - 綠色系 */
+.character-card-mini[data-type="pioneer"].selected {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-color: #2ecc71 !important;
+}
+
+/* 資本巨頭 (master) - 紅色系 */
+.character-card-mini[data-type="master"].selected {
+    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+    border-color: #e74c3c !important;
+}
+
+/* 科技革新者 (techie) - 藍色系 */
+.character-card-mini[data-type="techie"].selected {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-color: #3498db !important;
+}
+
+/* 社會企業家 (shark) - 黃色系 */
+.character-card-mini[data-type="shark"].selected {
+    background: linear-gradient(135deg, #fffde7 0%, #fff9c4 100%);
+    border-color: #f1c40f !important;
+}
+
+/* 2. 優化名字輸入框：讓它看起來像膠囊按鈕 */
+.player-card input[type="text"] {
+    text-align: center; /* 文字置中 */
+    border-radius: 50px !important; /* 膠囊狀 */
+    border: 2px solid #eee;
+    background: #f9f9f9;
+    font-size: 1.1em;
+    color: #555;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.03); /* 內部凹陷感 */
+}
+
+.player-card input[type="text"]:focus {
+    background: #fff;
+    border-color: #00738C;
+    box-shadow: 0 0 0 4px rgba(0, 115, 140, 0.1); /* 聚焦光暈 */
+}
+
+/* 3. 讓「玩家 1 設定」這個標題也有對應顏色 */
+/* 這需要配合 JS 動態修改，但我們可以先設定一個通用的美化樣式 */
+.player-card h4 {
+    background-color: #f0f4f8; /* 淺灰底 */
+    padding: 10px;
+    border-radius: 15px;
+    text-align: center;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+/* =======================================
+   === 最終版面修復：置中與按鈕顯示 ===
+   ======================================= */
+
+/* 1. 改用 Flexbox 解決置中問題 */
+.setup-area {
+    display: flex !important; /* 改回彈性佈局 */
+    justify-content: center !important; /* 關鍵：讓卡片無論幾張都「居中」 */
+    flex-wrap: wrap !important; /* 螢幕太小還是會自動換行 */
+    gap: 20px !important;
+    width: 100% !important;
+    max-width: 1400px !important;
+    margin-bottom: 40px !important; /* 增加下方推擠，把按鈕推出來 */
+}
+
+/* 2. 確保卡片不會忽大忽小 */
+.player-card {
+    flex: 0 1 280px !important; /* 固定卡片基準寬度 */
+    width: 280px !important;
+    max-width: 280px !important;
+}
+
+/* 3. 修復按鈕被切掉的問題 */
+#setup-screen {
+    overflow-y: auto !important; /* 確保內容太長時可以捲動 */
+    padding-bottom: 100px !important; /* 底部增加大量留白，確保按鈕不會貼底 */
+    height: 100vh; /* 限制高度在視窗內 */
+    box-sizing: border-box;
+}
+
+/* 4. 按鈕區域優化 */
+.setup-controls {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 10px;
+    padding-bottom: 50px; /* 按鈕下方再加一點空間 */
+    flex-shrink: 0; /* 防止按鈕被壓縮 */
+}
+/* =======================================
+   === 流動背景樣式 (Liquid Blobs) ===
+   ======================================= */
+
+/* 1. 定義流動背景專用的顏色變數 (使用您的 ESG 配色) */
+:root {
+    /* 主色 1: 深藍綠 */
+    --cr-main-1: #00738C;
+    /* 主色 2: 橄欖綠 */
+    --cr-main-2: #97A675;
+    
+    /* 使用 color-mix 自動混合出中間色調 */
+    --cr-1: color-mix(in srgb, var(--cr-main-1), var(--cr-main-2) 20%);
+    --cr-2: color-mix(in srgb, var(--cr-main-1), var(--cr-main-2) 35%);
+    --cr-3: color-mix(in srgb, var(--cr-main-1), var(--cr-main-2) 50%);
+    --cr-4: color-mix(in srgb, var(--cr-main-1), var(--cr-main-2) 65%);
+    --cr-5: color-mix(in srgb, var(--cr-main-1), var(--cr-main-2) 80%);
+}
+
+/* 2. 背景容器設定 */
+.blobs {
+    position: fixed;
+    z-index: -1; /* 確保在所有內容的最底層 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* 讓滑鼠點擊可以穿透背景 */
+    background: #f8fcfb; /* 基底色：極淡的薄荷灰 */
+    filter: blur(100px); /* 模糊效果，數值越大越暈染 */
+    overflow: hidden;
+}
+
+/* 3. 每個 Blob 的基本形狀 */
+.blob {
+    width: max(300px, 25vw); /* 稍微加大尺寸 */
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0.6; /* 設定透明度，讓顏色疊加更漂亮 */
+    transform-origin: center center;
+}
+
+/* 4. 分配顏色給不同的 Blob */
+.blob:nth-of-type(1) { background: var(--cr-main-1); }
+.blob:nth-of-type(2) { background: var(--cr-main-2); }
+.blob:nth-of-type(3) { background: var(--cr-1); }
+.blob:nth-of-type(4) { background: #ffffff; opacity: 0.8; } /* 加入白色光點 */
+.blob:nth-of-type(5) { background: var(--cr-3); }
+.blob:nth-of-type(6) { background: var(--cr-4); }
+.blob:nth-of-type(7) { background: var(--cr-2); }
+
+/* 修正設定頁面的背景，讓它變成透明，這樣才看得到流動背景 */
+#setup-screen {
+    background: transparent !important; /* 移除原本的漸層 */
+    background-image: none !important;
+}
+/* =======================================
+   === 介面風格大升級：未來 ESG 水晶風格 ===
+   ======================================= */
+
+/* 1. 將所有主要容器變成「磨砂玻璃」 */
+.player-card, 
+.player-count-selection, 
+.rounds-input-area {
+    /* 半透明白色背景 (60% 不透明度) */
+    background: rgba(255, 255, 255, 0.6) !important;
+    
+    /* 關鍵：背景模糊濾鏡 (讓背後的流動色塊變模糊) */
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px);
+    
+    /* 邊框：極細的亮白邊框，增加玻璃質感 */
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    
+    /* 陰影：帶有一點點環境色的柔和陰影 */
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1) !important;
+}
+
+/* 2. 強化標題文字，確保在玻璃上清晰可見 */
+#setup-screen h2, 
+.player-card h4, 
+.player-count-selection h4 {
+    color: #005f6b !important; /* 深青色，對比更強 */
+    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8); /* 文字白邊 */
+}
+
+/* 3. 角色選擇小按鈕：更通透的質感 */
+.character-card-mini {
+    /* 更透明的底色 */
+    background: rgba(255, 255, 255, 0.4) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: none !important;
+}
+
+.character-card-mini:hover {
+    background: rgba(255, 255, 255, 0.8) !important;
+    transform: translateY(-3px);
+}
+
+/* 選中時：變成實心高亮，並發光 */
+.character-card-mini.selected {
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 0 20px rgba(0, 115, 140, 0.25) !important;
+    border-width: 2px !important;
+}
+
+/* 4. 輸入框優化：深一點的半透明，像是在玻璃上刻槽 */
+.player-card input[type="text"], 
+#max-turns-input {
+    background: rgba(255, 255, 255, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    color: #005f6b !important;
+    font-weight: 700;
+}
+
+.player-card input[type="text"]:focus, 
+#max-turns-input:focus {
+    background: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(0, 115, 140, 0.15) !important;
+}
+
+/* 5. 開始按鈕：晶瑩剔透的寶石質感 */
+#start-game-btn {
+    /* 漸層綠色 */
+    background: linear-gradient(135deg, #2ecc71 0%, #00b894 100%) !important;
+    border: none !important;
+    /* 內部高光，製造立體感 */
+    box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 10px 20px rgba(0, 184, 148, 0.3) !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+#start-game-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 15px 30px rgba(0, 184, 148, 0.4) !important;
+}
+
+/* 6. 返回按鈕：半透明白框 */
+.setup-controls .secondary-btn {
+    background: rgba(255, 255, 255, 0.5) !important;
+    border: 2px solid #fff !important;
+    color: #555 !important;
+    backdrop-filter: blur(4px);
+}
+
+.setup-controls .secondary-btn:hover {
+    background: #fff !important;
+    color: #005f6b !important;
+}
+/* =======================================
+   === 最終排版修正 (Final Alignment Fix) ===
+   ======================================= */
+
+/* 1. 修正「選擇玩家人數」的對齊 */
+.player-count-selection {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important; /* 內容水平居中 */
+    padding: 15px 40px !important; /* 增加左右留白 */
+    gap: 20px !important; /* 拉開文字與按鈕的距離 */
+    width: fit-content !important; /* 寬度隨內容調整 */
+    margin: 0 auto 20px auto !important; /* 自身居中 */
+}
+
+.player-count-selection h4 {
+    margin: 0 !important; /* 移除多餘邊距 */
+    white-space: nowrap; /* 防止文字換行 */
+    font-size: 1.2em !important;
+}
+
+/* 2. 修正「玩家卡片」內部的對齊 */
+.player-card {
+    text-align: center !important; /* 強制文字置中 */
+    align-items: center !important; /* Flex 內容置中 */
+    padding: 30px 25px !important; /* 增加內部空間 */
+    width: 300px !important; /* 稍微加寬一點點，讓內容不擁擠 */
+}
+
+/* 3. 修正「標籤 (Label)」的對齊 */
+.player-card label {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important; /* 讓「名稱」、「企業類型」置中 */
+    margin-bottom: 10px !important;
+    font-size: 1.1em !important;
+    color: #005f6b !important; /* 深青色文字 */
+    font-weight: 700 !important;
+}
+
+/* 4. 修正「名稱輸入框」的寬度 */
+.player-card input[type="text"] {
+    width: 100% !important; /* 填滿卡片寬度 */
+    box-sizing: border-box !important; /* 確保 padding 不會撐破寬度 */
+    margin-bottom: 20px !important; /* 增加與下方選項的距離 */
+    font-size: 1.2em !important; /* 字體加大 */
+    padding: 12px !important;
+}
+
+/* 5. 修正「回合數」輸入區的對齊 */
+.rounds-input-area {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 15px !important;
+    width: fit-content !important;
+    margin: 0 auto 30px auto !important; /* 自身居中 */
+    padding: 15px 30px !important;
+}
+
+.rounds-input-area label {
+    margin: 0 !important;
+    font-size: 1.1em !important;
+    color: #005f6b !important;
+}
+
+/* 6. 微調角色選項的間距 */
+.character-select-grid {
+    width: 100% !important;
+    gap: 12px !important;
+}
+/* =======================================
+   === 寬敞版面回歸 (Spacious Layout Restore) ===
+   ======================================= */
+
+/* 1. 放寬容器限制，讓它不再擠在一起 */
+.setup-area {
+    display: flex !important; /* 用 Flexbox 讓它自然排列 */
+    justify-content: center !important; /* 居中 */
+    flex-wrap: wrap !important; /* 空間不夠時自動換行，不用擔心跑版 */
+    
+    gap: 50px !important; /* 【關鍵】拉大卡片之間的距離 (原本是 20px) */
+    max-width: 1600px !important; /* 允許更寬的範圍，讓 4 張卡片能盡量排開 */
+    width: 95% !important;
+    margin: 40px auto !important; /* 增加上下留白 */
+}
+
+/* 2. 加大卡片尺寸，恢復大氣感 */
+.player-card {
+    /* 設定卡片寬度為 350px (之前縮小到 280px 太窄了) */
+    flex: 0 1 350px !important; 
+    width: 350px !important;
+    max-width: 380px !important;
+    min-width: 320px !important;
+    
+    /* 【關鍵】增加內部留白，讓內容不擁擠 */
+    padding: 40px 35px !important; 
+}
+
+/* 3. 讓標題和輸入框跟著變大，配合寬卡片 */
+.player-card h4 {
+    font-size: 1.8em !important; /* 字體加大 */
+    margin-bottom: 25px !important; /* 拉開距離 */
+}
+
+.player-card input[type="text"] {
+    font-size: 1.3em !important; /* 輸入字體加大 */
+    padding: 15px !important; /* 輸入框變高 */
+    margin-bottom: 30px !important; /* 與下方選項拉開距離 */
+}
+
+/* 4. 角色選項也不要太擠，恢復大圖示 */
+.character-select-grid {
+    gap: 15px !important; /* 選項之間的距離拉開 */
+}
+
+.character-card-mini {
+    height: 120px !important; /* 恢復較高的高度 */
+    border-radius: 20px !important;
+}
+
+.character-card-mini .icon {
+    font-size: 3.5em !important; /* 圖示放大 */
+}
+
+/* 5. 確保「選擇人數」區域也很寬敞 */
+.player-count-selection {
+    padding: 20px 50px !important;
+    gap: 30px !important;
+    margin-bottom: 40px !important;
+}
+
+.player-count-btn {
+    padding: 12px 35px !important;
+    font-size: 1.2em !important;
+}
+/* =======================================
+   === 全螢幕適配模式 (Fit-to-Screen Patch) ===
+   === 目標：讓所有內容在一般筆電螢幕一頁顯示 ===
+   ======================================= */
+
+/* 1. 壓縮整體容器的上下留白 */
+#setup-screen {
+    padding: 10px 20px !important; /* 大幅減少內距 */
+    justify-content: center !important; /* 內容垂直居中 */
+    gap: 15px !important; /* 縮小各區塊間距 */
+    height: 100vh !important; /* 限制高度為視窗高度 */
+    overflow: hidden; /* 盡量避免捲軸 (除非螢幕太小) */
+}
+
+#setup-screen h2 {
+    font-size: 2em !important; /* 標題縮小 */
+    margin-bottom: 0 !important;
+}
+
+/* 2. 壓縮「人數選擇」與「回合數」區域 */
+.player-count-selection {
+    padding: 8px 30px !important; /* 變扁 */
+    margin-bottom: 0 !important;
+    gap: 15px !important;
+}
+.player-count-btn {
+    padding: 6px 20px !important; /* 按鈕變小 */
+    font-size: 1em !important;
+}
+
+.rounds-input-area {
+    padding: 5px 20px !important; /* 變扁 */
+    margin: 0 !important;
+}
+#max-turns-input {
+    padding: 5px !important;
+    font-size: 1.2em !important;
+    width: 80px !important;
+}
+
+/* 3. 壓縮「玩家卡片」尺寸 */
+.setup-area {
+    margin: 10px 0 !important; /* 減少與上方的距離 */
+    gap: 15px !important; /* 卡片間距縮小 */
+    align-items: center;
+}
+
+.player-card {
+    padding: 15px !important; /* 內部留白大幅減少 */
+    width: 260px !important; /* 卡片變窄一點，確保4張並排 */
+    min-width: 250px;
+    /* 移除不必要的裝飾空間 */
+}
+
+.player-card h4 {
+    font-size: 1.3em !important;
+    margin-bottom: 10px !important;
+    padding: 8px !important; /* 標題背景變小 */
+}
+
+.player-card input[type="text"] {
+    padding: 8px !important; /* 輸入框變扁 */
+    font-size: 1.1em !important;
+    margin-bottom: 10px !important;
+}
+
+.player-card label {
+    font-size: 0.9em !important;
+    margin-bottom: 5px !important;
+}
+
+/* 4. 壓縮「角色選擇圖示」 */
+.character-select-grid {
+    gap: 8px !important;
+}
+
+.character-card-mini {
+    height: 80px !important; /* 高度縮減 */
+    border-radius: 12px !important;
+}
+
+.character-card-mini .icon {
+    font-size: 2.5em !important; /* 圖示縮小 */
+    margin-bottom: 0 !important;
+}
+
+.character-card-mini h5 {
+    font-size: 0.8em !important;
+}
+
+/* 5. 壓縮底部按鈕 */
+.setup-controls {
+    margin-top: 0 !important;
+    padding-bottom: 10px !important;
+    gap: 15px !important;
+}
+
+#start-game-btn {
+    padding: 10px 40px !important;
+    font-size: 1.2em !important;
+}
+
+.setup-controls .secondary-btn {
+    padding: 10px 30px !important;
+    font-size: 1.1em !important;
+}
+
+/* 6. 極小螢幕的應急處理 (如果螢幕真的太矮，允許捲動) */
+@media (max-height: 700px) {
+    #setup-screen {
+        justify-content: flex-start !important;
+        overflow-y: auto !important;
+        padding-top: 20px !important;
+    }
+}
+/* =======================================
+   === 玩家卡片專屬色區分 (Player ID Colors) ===
+   ======================================= */
+
+/* 通用設定：加粗邊框 */
+.player-card {
+    border-width: 3px !important;
+    border-style: solid !important;
+    background: rgba(255, 255, 255, 0.7) !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;
+    transition: transform 0.3s, box-shadow 0.3s !important;
+}
+.player-card:hover {
+    transform: translateY(-5px) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 玩家 1 (清新綠 - Green) */
+.player-card:nth-child(1) {
+    border-color: #2ecc71 !important;
+    box-shadow: 0 10px 30px rgba(46, 204, 113, 0.15) !important;
+}
+.player-card:nth-child(1) h4 {
+    color: #27ae60 !important;
+    background: rgba(46, 204, 113, 0.1) !important;
+}
+.player-card:nth-child(1) input[type="text"]:focus {
+    border-color: #2ecc71 !important;
+    box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2) !important;
+}
+
+/* 玩家 2 (活力紅 - Red) */
+.player-card:nth-child(2) {
+    border-color: #e74c3c !important;
+    box-shadow: 0 10px 30px rgba(231, 76, 60, 0.15) !important;
+}
+.player-card:nth-child(2) h4 {
+    color: #c0392b !important;
+    background: rgba(231, 76, 60, 0.1) !important;
+}
+.player-card:nth-child(2) input[type="text"]:focus {
+    border-color: #e74c3c !important;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2) !important;
+}
+
+/* 玩家 3 (科技藍 - Blue) */
+.player-card:nth-child(3) {
+    border-color: #3498db !important;
+    box-shadow: 0 10px 30px rgba(52, 152, 219, 0.15) !important;
+}
+.player-card:nth-child(3) h4 {
+    color: #2980b9 !important;
+    background: rgba(52, 152, 219, 0.1) !important;
+}
+.player-card:nth-child(3) input[type="text"]:focus {
+    border-color: #3498db !important;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2) !important;
+}
+
+/* 玩家 4 (財富金/黃 - Gold/Yellow) --- 已修改 */
+.player-card:nth-child(4) {
+    border-color: #f1c40f !important; /* 明亮黃 */
+    box-shadow: 0 10px 30px rgba(241, 196, 15, 0.15) !important;
+}
+.player-card:nth-child(4) h4 {
+    color: #b7950b !important; /* 深金色文字，確保在淺色背景清楚 */
+    background: rgba(241, 196, 15, 0.1) !important;
+}
+.player-card:nth-child(4) input[type="text"]:focus {
+    border-color: #f1c40f !important;
+    box-shadow: 0 0 0 3px rgba(241, 196, 15, 0.2) !important;
+}
+/* =======================================
+   === 棋盤升級：實體桌遊質感 (Board Upgrade) ===
+   ======================================= */
+
+/* 1. 棋盤容器：增加厚度、陰影與材質 */
+#game-board {
+    width: var(--board-size);
+    height: var(--board-size);
+    display: grid;
+    grid-template-columns: var(--tile-corner) repeat(9, var(--tile-side)) var(--tile-corner);
+    grid-template-rows: var(--tile-corner) repeat(9, var(--tile-side)) var(--tile-corner);
+    gap: 0; /* 移除間隙，讓格子緊密相連，像傳統棋盤 */
+    
+    /* 外框：模擬厚實的邊框 (例如再生塑料或木質感) */
+    border: 15px solid #e0e0e0; 
+    border-radius: 4px; /* 稍微圓角 */
+    
+    /* 陰影：創造浮在桌面的立體感 */
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.3), /* 大範圍陰影 */
+        0 0 0 2px rgba(255, 255, 255, 0.5) inset; /* 內發光，增加細節 */
+    
+    position: relative;
+    background-color: #ccebe4; /* 經典大富翁的淺綠底色 (ESG 風格) */
+    
+    /* (選用) 加入紙質紋理背景 */
+    background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+}
+
+.tile {
+    
+    border: 1px solid #a67c52; /* 改用較柔和的木頭深色線 */
+    
+    /* 輕微的內陰影，讓格子像貼在木板上 */
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+    
+    /* ...其他保持不變... */
+    margin: 0; /* 確保緊密排列 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+}
+
+/* 滑鼠移過去的效果：微微發亮即可，不要浮太高 */
+.tile:hover {
+    z-index: 100;
+    background-color: #ffe4b5;
+    box-shadow: inset 0 0 0 2px #8b4513; /* 用內框線強調選中 */
+    transform: none; /* 取消位移，保持在平面上 */}
+
+/* 懸停效果：輕微浮起 */
+.tile:hover {
+   z-index: 100;
+    transform: translateY(-2px);
+    background-color: #eddcd0; /* 變亮 */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    border: 1px solid #3e2723;
+}
+
+/* 3. 顏色條 (Color Bar)：經典樣式 */
+.property-color-bar {
+    width: 100%;
+    height: 20%; /* 佔據格子上方約 1/5 */
+    border-bottom: 1px solid #333; /* 下方黑線分隔 */
+    position: static; /* 回歸正常流佈局 */
+    margin: 0;
+    border-radius: 0;
+}
+/* 特殊處理：沒有擁有者的地塊，顏色條顯示為灰色或透明 */
+.tile:not([data-owner]) .property-color-bar {
+    opacity: 0.3; 
+}
+/* 已經被購買的地塊，顏色條全亮 */
+.tile[data-owner] .property-color-bar {
+    opacity: 1;
+}
+
+
+/* 4. 格子內容排版 */
+.tile-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 2px;
+}
+
+.tile-icon {
+    font-size: 1.6em;
+    margin-bottom: 0;
+    filter: drop-shadow(0 1px 0 rgba(255,255,255,0.5));
+}
+
+.tile-name {
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+    color: #3e2723; /* 深咖啡字 */
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
+    color: #000000; 
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.9);
+    white-space: normal; /* 允許換行 */
+    word-break: break-word; /* 長單字強制切斷換行 */
+    overflow-wrap: break-word;
+    text-align: center;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 2px; /* 防止文字貼邊 */
+    z-index: 2;
+}
+.tile-icon {
+    font-size: 1.6em; 
+    margin-bottom: 0;
+    filter: drop-shadow(0 0 2px rgba(255,255,255,0.8));
+    z-index: 2;
+}
+/* 價格標籤 (如果有的話) */
+.tile-price {
+    font-size: 9px;
+    font-weight: bold;
+    color: #333;
+    background: rgba(255,255,255,0.5);
+    padding: 0 4px;
+    border-radius: 4px;
+    margin-top: 2px;
+}
+
+/* 5. 角落地塊 (起點、監獄等) */
+.tile-corner {
+    background-color: #fdfdfd;
+    border: 1px solid #333;
+    z-index: 2;
+}
+.tile-corner .tile-content {
+    transform: none !important; 
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+.tile-corner .tile-icon {
+    font-size: 2.2em;
+    margin-bottom: 5px;
+}
+.tile-corner .tile-name {
+    font-size: 12px; /* 角落字可以稍微大一點 */
+    max-height: none; /* 角落空間大，不限制高度 */
+}
+
+/* 6. 棋盤中心 (LOGO 區域) */
+.board-center {
+    grid-area: 2 / 2 / 11 / 11;
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    justify-content: center; 
+    
+    /* --- 1. 草皮質感 (純 CSS 繪製) --- */
+    background-color: #588157; /* 基底：自然草綠 */
+    
+    /* 疊加漸層：製造光影與細微雜訊感 */
+    background-image: 
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 70%),
+        repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 2px, transparent 2px, transparent 8px);
+
+    /* --- 2. 凹陷的中庭邊框 --- */
+    border: 10px solid #4e342e; /* 深木框 */
+    border-radius: 8px;
+    
+    /* 內部陰影：讓草皮看起來是下凹的 */
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+    
+    padding: 20px;
+    gap: 15px;
+    z-index: 1;
+}
+
+/* (選用) 在中心加入一個斜向的 LOGO 容器 */
+.board-center::before {
+    content: "ESG MONOPOLY";
+    position: absolute;
+    font-size: 5em;
+    font-weight: 900;
+    color: rgba(7, 71, 25, 0.731); /* 半透明的主題色 */
+    transform: rotate(-45deg);
+    z-index: -1;
+    pointer-events: none;
+    white-space: nowrap;
+    letter-spacing: 5px;
+}
+/* =======================================
+   === 修復：上方列地塊 (ID 20-30) 解釋框位置 ===
+   === 強制將解釋框改為「顯示在下方」，避免被切掉 ===
+   ======================================= */
+
+/* 1. 設定受影響的 ID (上方那一排) */
+#space-20::after, #space-21::after, #space-22::after, #space-23::after, 
+#space-24::after, #space-25::after, #space-26::after, #space-27::after, 
+#space-28::after, #space-29::after, #space-30::after {
+    bottom: auto;       /* 取消原本的「底部對齊」 */
+    top: 100%;          /* 改為從地塊「頂部」往下算 (顯示在下方) */
+    margin-bottom: 0;   /* 清除原本下方的留白 */
+    margin-top: 12px;   /* 增加上方留白 (留給箭頭空間) */
+    
+    /* 初始動畫位置：稍微往下偏移 */
+    transform: translateX(-50%) translateY(10px) scale(0.9); 
+}
+
+/* 2. 修正顯示狀態的動畫位置 */
+#space-20.show-popover::after, #space-21.show-popover::after, 
+#space-22.show-popover::after, #space-23.show-popover::after, 
+#space-24.show-popover::after, #space-25.show-popover::after, 
+#space-26.show-popover::after, #space-27.show-popover::after, 
+#space-28.show-popover::after, #space-29.show-popover::after, 
+#space-30.show-popover::after {
+    /* 顯示時回到正中央 */
+    transform: translateX(-50%) translateY(0) scale(1); 
+}
+
+/* 3. 修正小三角形箭頭 (方向要反轉，變成朝上指) */
+#space-20::before, #space-21::before, #space-22::before, #space-23::before, 
+#space-24::before, #space-25::before, #space-26::before, #space-27::before, 
+#space-28::before, #space-29::before, #space-30::before {
+    bottom: auto;
+    top: 100%;          /* 箭頭移到格子下方 */
+    margin-bottom: 0;
+    margin-top: -5px;   /* 微調接合處 */
+    transform: translateX(-50%); /* 不需要 translateY，預設即可 */
+    
+    /* 顏色反轉：變成「透明、透明、主色、透明」 (三角形尖端朝上) */
+    border-color: transparent transparent var(--color-primary) transparent;
+}
+#game-screen {
+    /* 設定你指定的深色木頭圖片網址 */
+    background-image: url('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg') !important;
+    
+    /* 讓圖片填滿整個遊戲區塊 */
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    
+    /* 加上一層淡淡的黑影遮罩 (0.2)，讓棋盤看起來更有質感，不會太刺眼 */
+    box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 4. 優化左右兩側面板 (儀表板 & 日誌) */
+/* 讓它們在深色木頭背景上「浮起來」，才不會看起來髒髒的 */
+#player-info-container, 
+#game-log-container {
+    background-color: rgba(255, 255, 255, 0.95) !important; /* 確保白底夠實 */
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6) !important; /* 強烈陰影，製造立體感 */
+    border: 1px solid rgba(255,255,255,0.4) !important; /* 加個細白邊 */
+}
+/* style.css - Knowledge Card Modal + demo styling */
+/* Reset minimal */
+* {box-sizing: border-box;}
+html,body{height:100%; margin:0; font-family: "Noto Sans TC", system-ui, -apple-system, "Microsoft JhengHei", "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+.app-shell{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:40px; background:linear-gradient(180deg,#eaf6f1 0%, #f6fbff 100%);}
+
+/* Header */
+.app-header{ text-align:center; margin-bottom:24px; }
+.app-header h1{margin:0; font-size:24px; color:#0B6E4F;}
+.app-header .sub{margin:6px 0 0; color:#4b5b52; font-size:14px;}
+
+/* Demo controls */
+.demo-controls{display:flex; gap:12px; margin-bottom:18px;}
+.btn{background:#0B6E4F; color:white; padding:10px 16px; border-radius:8px; border:0; cursor:pointer; box-shadow:0 6px 14px rgba(11,110,79,0.14); font-weight:600;}
+.btn:hover{transform:translateY(-2px);}
+
+/* Info */
+.info{max-width:820px; background:#fff; padding:14px 18px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.06); color:#333;}
+
+/* ----------------------------
+   Modal (knowledge card)
+   ---------------------------- */
+.kmodal-backdrop{
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:9999;
+  background:linear-gradient(180deg, rgba(6,12,8,0.35), rgba(6,12,8,0.55));
+  animation: fadeIn .18s ease;
+}
+
+/* Card container */
+.kmodal{
+  width: min(760px, 94vw);
+  background: linear-gradient(180deg, #ffffff, #f6fff9);
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(6,12,8,0.28);
+  padding: 18px;
+  display:flex;
+  gap:18px;
+  overflow:hidden;
+  position:relative;
+  transform: translateY(8px);
+}
+
+/* left - visual area */
+.kcard-visual{
+  width: 260px;
+  min-width:200px;
+  border-radius:10px;
+  background: linear-gradient(135deg,#bff1d8, #e7fff6);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  box-shadow: inset 0 -6px 20px rgba(0,0,0,0.03);
+}
+
+/* small icon circle */
+.kcard-icon{
+  width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; background:rgba(255,255,255,0.7);
+  box-shadow: 0 6px 18px rgba(11,110,79,0.14);
+}
+
+/* right - content area */
+.kcard-content{flex:1; display:flex; flex-direction:column; gap:8px; padding-right:8px;}
+.kcard-title{font-size:20px; color:#0B6E4F; margin:0 0 4px;}
+.kcard-lead{font-size:15px; color:#2f4b42; margin:0;}
+.kcard-body{font-size:14px; color:#42534a; line-height:1.6; margin-top:8px;}
+
+/* mini-stats row */
+.kcard-meta{display:flex; gap:8px; margin-top:12px; align-items:center;}
+.meta-pill{background:rgba(11,110,79,0.08); color:#0B6E4F; padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px;}
+
+/* controls */
+.kcard-actions{display:flex; gap:10px; margin-top:12px; justify-content:flex-end;}
+.kcard-actions .btn{background:#0B6E4F; padding:9px 12px; border-radius:8px; font-size:13px;}
+.kcard-actions .btn.secondary{background:#e9f6ef; color:#0B6E4F; font-weight:700; border:0;}
+
+/* small pager */
+.kcard-pager{position:absolute; left:50%; transform:translateX(-50%); bottom:10px; display:flex; gap:6px;}
+.pager-dot{width:9px;height:9px;border-radius:50%;background:rgba(11,110,79,0.18);}
+.pager-dot.active{background:#0B6E4F; box-shadow:0 2px 8px rgba(11,110,79,0.18);}
+
+/* flip animation for card content (subtle) */
+@keyframes fadeIn { from {opacity:0} to {opacity:1} }
+
+/* responsive */
+@media (max-width:720px){
+  .kmodal{flex-direction:column; padding:14px;}
+  .kcard-visual{width:100%; min-width:0; order:0;}
+  .kcard-content{order:1;}
+}
+
+/* small decorative flourish */
+.kbadge {position:absolute; right:12px; top:12px; background:linear-gradient(135deg,#fff, #f0fff4); padding:6px 8px; border-radius:8px; color:#2D6A4F; font-weight:700; box-shadow:0 6px 14px rgba(0,0,0,0.06);}
+
+/* utility */
+.hidden {display:none;}
+/* ==========================================
+   === 🚑 緊急修正：棋盤置中與材質修復 ===
+   === 請貼在 style.css 的最後面 ===
+   ========================================== */
+
+/* 1. 修正螢幕佈局：讓棋盤在畫面「正中間」 */
+#game-screen {
+    align-items: center !important; /* 強制垂直置中 */
+    justify-content: center !important; /* 強制水平置中 */
+}
+
+#game-area {
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 0 !important;
+}
+
+/* 2. 修正棋盤本體：去除灰色邊框，恢復木頭質感 */
+#game-board {
+    /* 恢復木頭底色 */
+    background-color: #d2b48c !important;
+    background-image: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, transparent 10%, rgba(0,0,0,0.05) 50%, transparent 80%, rgba(255,255,255,0.1) 100%) !important;
+    
+    /* 深色木頭邊框 (覆蓋掉原本的灰色 #e0e0e0) */
+    border: 12px solid #8b5a2b !important; 
+    border-radius: 12px !important;
+    
+    /* 強制讓內部的格子居中，消除邊緣縫隙 */
+    justify-content: center;
+    align-content: center;
+    
+    /* 立體陰影 */
+    box-shadow: 
+        inset 2px 2px 0px rgba(255, 255, 255, 0.3),
+        inset -2px -2px 0px rgba(0, 0, 0, 0.2),
+        0 20px 30px rgba(0, 0, 0, 0.6),
+        0 5px 0 #5d3a1a !important;
+
+    margin: auto !important;
+    box-sizing: border-box !important;
+}
+
+/* 3. 修正格子：消除位移與縫隙 */
+.tile {
+    margin: 0 !important; /* 移除導致位移的 margin */
+    border: 1px solid #a67c52 !important; /* 確保邊框顏色一致 */
+    box-sizing: border-box !important;
+    /* 確保格子背景也是木頭色 */
+    background-color: #e3c08d !important; 
+}
+
+/* 4. 修正棋盤中心：確保它不會歪掉 */
+.board-center {
+    border: 4px solid #3e2723 !important;
+    box-shadow: inset 5px 5px 15px rgba(0,0,0,0.6) !important;
+}
+/* ==========================================
+   === 遊戲日誌高度限制修正 ===
+   ========================================== */
+
+/* 針對日誌內容區塊 (也就是顯示文字的地方) */
+#game-log {
+    /* 1. 取消自動填滿，改為固定或最大高度 */
+    flex-grow: 0 !important; 
+    
+    /* 2. 設定您想要的高度 */
+    height: 600px !important; 
+
+    /* 3. 確保內容超過時出現捲軸，而不是撐開盒子 */
+    overflow-y: auto !important;
+    
+    /* (選用) 讓捲軸美觀一點 */
+    scrollbar-width: thin; 
+    scrollbar-color: #008080 #f0f0f0;
+}
+
+/* (選用) 如果您也想限制上方 SVI 排名的最大高度，避免它也變太長 */
+#svi-ranking {
+    max-height: 150px;
+    overflow-y: auto;
+}
+#game-log-container {
+    background: transparent !important; /* 變透明 */
+    box-shadow: none !important;        /* 移除陰影 */
+    border: none !important;            /* 移除邊框 */
+    padding: 0 !important;              /* 移除內距 */
+    
+    /* 關鍵：拉開兩個區塊的垂直距離 */
+    gap: 15px !important; 
+}
+
+/* 2. 卡片化：SVI 排名區塊 (上方) */
+#svi-ranking-container {
+    background-color: rgba(255, 255, 255, 0.95) !important; /* 白底 */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3) !important;     /* 立體陰影 */
+    border-radius: 12px !important;
+    border: 2px solid #fff !important;
+    padding: 15px !important;
+}
+
+/* 3. 卡片化：遊戲日誌區塊 (下方) */
+#game-log {
+    background-color: rgba(255, 255, 255, 0.95) !important; /* 白底 */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3) !important;     /* 立體陰影 */
+    border-radius: 12px !important;
+    border: 2px solid #fff !important;
+    padding: 10px !important;
+    
+    /* === 限制高度並開啟捲軸 (解決無限擴大問題) === */
+    height: 220px !important;  /* 您可以調整這個數字 */
+    overflow-y: auto !important;
+    flex-grow: 0 !important;   /* 禁止自動伸展 */
+}
+
+/* 4. 優化「遊戲日誌」這四個字的標題 */
+/* 因為背景變透明了，字要改成白色才看得清楚 */
+#game-log-container > h3 {
+    color: #ffffff !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8) !important; /* 加強陰影，確保在木紋上清晰 */
+    margin: 5px 0 0 5px !important;
+    font-size: 1.1em !important;
+}
+
+
+
+/* 1. 全局背景：卡通城市地圖 */
+#game-screen {
+    background-image: url('grassland.png')!important;
+
+    
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    
+    /* 視角調整：加上 3D 透視感 */
+    perspective: 1000px; 
+    overflow: hidden; 
+}
+
+/* 2. 棋盤本體：變成一個「懸浮的城市街區」 */
+#game-board {
+    /* 移除木頭邊框，改用白色或淺灰色底座 */
+    border: none !important;
+    border-radius: 20px !important;
+    
+    /* 這裡很關鍵：背景色變成「柏油路」的顏色 */
+    background-color: #546e7a !important; 
+    
+    /* 利用 grid-gap 創造「街道」的效果 */
+    gap: 6px !important; 
+    padding: 15px !important;
+    
+    /* 讓整個棋盤稍微向後傾斜，製造 2.5D 遊戲視角 */
+    transform: rotateX(20deg) translateY(-20px) !important;
+    transform-style: preserve-3d;
+    
+    /* 加上厚度陰影，讓街區浮起來 */
+    box-shadow: 
+        0 30px 40px rgba(0,0,0,0.4),
+        0 10px 0 #37474f !important; /* 模擬底座厚度 */
+    
+    margin: auto !important;
+}
+
+/* 3. 地塊：變成可愛的小房子/地塊 */
+.tile {
+    /* 亮白色或粉嫩色系背景 */
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important; /* 圓潤可愛風 */
+    
+    /* 下方加上陰影，製造立體方塊感 */
+    box-shadow: 
+        0 6px 0 #cfd8dc,  /* 側面厚度 */
+        0 10px 10px rgba(0,0,0,0.15) !important;
+    
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important; /* 彈性動畫 */
+    margin: 0 !important;
+    z-index: 10;
+}
+
+/* 懸停時：像果凍一樣彈起來 */
+.tile:hover {
+    transform: translateY(-10px) scale(1.05) !important;
+    background: #fff9c4 !important; /* 變亮黃色 */
+    z-index: 100;
+}
+
+/* 4. 角落格子：特殊地標設計 */
+.tile-corner {
+    /* 起點、監獄等用比較跳的顏色 */
+    background: #4fc3f7 !important; /* 亮藍色 */
+    box-shadow: 0 6px 0 #0288d1, 0 10px 10px rgba(0,0,0,0.2) !important;
+}
+.tile-corner .tile-name {
+    color: white !important;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+}
+
+/* 5. 棋盤中心：城市公園 (Central Park) */
+.board-center {
+    /* 草地綠 */
+    background-color: #aed581 !important;
+    background-image: 
+        radial-gradient(circle, rgba(255,255,255,0.4) 20%, transparent 20%), 
+        radial-gradient(circle, rgba(255,255,255,0.4) 20%, transparent 20%) !important;
+    background-size: 20px 20px !important;
+    background-position: 0 0, 10px 10px !important;
+    
+    border: 4px dashed #fff !important; /* 白色縫線邊框 */
+    border-radius: 20px !important;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.1) !important;
+}
+
+/* 6. 文字優化：Q版圓體字 */
+.tile-name {
+    color: #455a64 !important;
+    font-weight: 900 !important;
+    font-size: 11px !important;
+    
+    /* =======================================
+   === 🚑 最終修正：只縮小棋盤，不動側邊欄 ===
+   ======================================= */
+
+/* 1. 嚴格重置側邊欄 (確保它們回復原狀，不受上次代碼影響) */
+#player-info-container, 
+#game-log-container {
+    transform: none !important; /* 移除縮放，還原 100% 大小 */
+    margin: 0 !important;
+    max-height: 95vh !important; /* 確保不超過視窗高度 */
+}
+
+/* 2. 針對棋盤進行「視覺縮放」 */
+#game-board {
+    /* --- 核心修改 --- */
+    /* rotateX(25deg): 維持你要的 StarQ 傾斜視角 */
+    /* scale(0.7): 把棋盤縮小到 70%。數字越小棋盤越小。你可以試試 0.75 或 0.65 */
+    transform: rotateX(25deg) translateY(-30px) scale(0.9) !important;
+    
+    /* 確保縮小後的棋盤置中 */
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    /* 因為 scale 縮小後上下會留白，用負 margin 把空間收回來 */
+    margin-top: -60px !important;
+    margin-bottom: -60px !important;
+    
+    /* 強制設定寬度，避免被壓縮 */
+    width: 800px !important; 
+    height: 800px !important;
+    
+    /* 維持 StarQ 風格設定 */
+    border: none !important;
+    background-color: #546e7a !important; 
+    gap: 6px !important;
+    padding: 15px !important;
+}
+
+/* 3. 確保遊戲區域不會產生捲軸 */
+#game-screen {
+    overflow: hidden !important; /* 禁止出現捲軸 */
+    align-items: center !important; /* 垂直置中 */
+}
+
+/* 4. 確保格子內的文字在縮放後依然清晰 */
+.tile-name {
+    /* 因為棋盤是用 scale 縮小的，這裡的字體可以設大一點，縮小後反而剛好 */
+    font-size: 11px !important; 
+    font-weight: 900 !important;
+    margin-top: 4px !important;
+}
+    margin-top: 5px !important;
+    letter-spacing: 0.5px;
+}
+
+.tile-icon {
+    filter: drop-shadow(0 3px 0 rgba(0,0,0,0.1));
+    transform: scale(1.1); /* 圖示放大一點更可愛 */
+}
+
+/* 7. 讓左右兩側面板浮在空中，像遊戲 UI */
+#player-info-container, #game-log-container {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 4px solid #fff !important;
+    border-radius: 25px !important;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2) !important;
+    backdrop-filter: blur(5px);
+}
+
+
+#player-info-container {
+    /* 使用 transform 強制往左平移 30px */
+    transform: translateX(-10px) !important; 
+    
+    /* 額外增加右側邊距，把棋盤推開 */
+    margin-right: 20px !important;
+    
+    /* 確保它層級較高，萬一還是重疊，會在棋盤上方而不是被切掉 */
+    z-index: 200 !important; 
+}
+
+/* 3. (選用) 既然左邊動了，右邊的「遊戲日誌」也對稱往右移一點，保持平衡 */
+#game-log-container {
+    transform: translateX(20px) !important;
+}
+
+/* 4. 確保棋盤本身不會因為間距變大而被擠壓 */
+#game-board {
+    /* 這裡維持原本的縮放，稍微把 margin 改小一點，讓它乖乖待在中間 */
+    flex-shrink: 0 !important; /* 禁止棋盤縮小 */
+}
+
+/* ==========================================
+   === 💎 無框線彩色玻璃儀表板 (最終定案) ===
+   === 特色：無邊框、純粹色塊玻璃、回合發光 ===
+   ========================================== */
+
+/* 1. 儀表板容器：乾淨的磨砂玻璃底座 */
+#player-info-container {
+    background-color: rgba(255, 255, 255, 0.1) !important; /* 極淡背景 */
+    backdrop-filter: blur(12px) !important; /* 背景模糊 */
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px !important;
+    padding: 15px !important;
+    
+    /* 移除容器邊框，只保留一點點陰影 */
+    border: none !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+    
+    /* 確保位置與尺寸 */
+    transform: translateX(-20px) !important;
+    z-index: 200 !important;
+    width: 320px !important;
+    
+    /* 確保4人時可滾動 */
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+/* 標題：簡潔白字 */
+#player-info-container h3 {
+    color: #fff !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 10px;
+    margin: 0 0 5px 0 !important;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* 2. 玩家卡片基礎：無框線、半透明色塊 */
+.player-info-card {
+    /* 關鍵：移除所有邊框 */
+    border: none !important;
+    border-left: none !important;
+    border-radius: 16px !important;
+    
+    /* 基礎狀態：稍微暗一點的半透明，像未點亮的彩窗 */
+    padding: 12px 15px !important;
+    margin: 0 !important;
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    
+    /* 確保內容排列整齊 */
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    
+    /* 預設陰影很淡 */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05) !important;
+}
+
+/* 3. 🎨 四位玩家的專屬「彩色玻璃」 (未輪到時：淡色半透明) */
+
+/* 玩家 1 (綠色) */
+#player-info-container .player-info-card:nth-of-type(1) { 
+    background: rgba(46, 204, 113, 0.15) !important; /* 淡綠玻璃 */
+    /* 微微的內發光，增加質感 */
+    box-shadow: inset 0 0 20px rgba(46, 204, 113, 0.1) !important;
+}
+/* 玩家 2 (紅色) */
+#player-info-container .player-info-card:nth-of-type(2) {
+    background: rgba(231, 76, 60, 0.15) !important; /* 淡紅玻璃 */
+    box-shadow: inset 0 0 20px rgba(231, 76, 60, 0.1) !important;
+}
+/* 玩家 3 (藍色) */
+#player-info-container .player-info-card:nth-of-type(3) {
+    background: rgba(52, 152, 219, 0.15) !important; /* 淡藍玻璃 */
+    box-shadow: inset 0 0 20px rgba(52, 152, 219, 0.1) !important;
+}
+/* 玩家 4 (黃色) */
+#player-info-container .player-info-card:nth-of-type(4) {
+    background: rgba(241, 196, 15, 0.15) !important; /* 淡黃玻璃 */
+    box-shadow: inset 0 0 20px rgba(241, 196, 15, 0.1) !important;
+}
+
+/* 4. 🔥 當前玩家回合特效 (點亮玻璃 + 發光) */
+
+.player-info-card.active-player {
+    transform: scale(1.05) translateX(5px) !important; /* 放大並突出 */
+    z-index: 100;
+    /* 關鍵：變亮、不透明度提高 */
+    backdrop-filter: blur(20px);
+}
+
+/* 針對不同玩家的「發光」效果 (Glow) */
+/* 玩家 1 (綠光) */
+#player-info-container .player-info-card:nth-of-type(1).active-player {
+    background: rgba(46, 204, 113, 0.5) !important; /* 顏色變深 */
+    box-shadow: 0 0 25px rgba(46, 204, 113, 0.6) !important; /* 外發光 */
+}
+/* 玩家 2 (紅光) */
+#player-info-container .player-info-card:nth-of-type(2).active-player {
+    background: rgba(231, 76, 60, 0.5) !important;
+    box-shadow: 0 0 25px rgba(231, 76, 60, 0.6) !important;
+}
+/* 玩家 3 (藍光) */
+#player-info-container .player-info-card:nth-of-type(3).active-player {
+    background: rgba(52, 152, 219, 0.5) !important;
+    box-shadow: 0 0 25px rgba(52, 152, 219, 0.6) !important;
+}
+/* 玩家 4 (黃光) */
+#player-info-container .player-info-card:nth-of-type(4).active-player {
+    background: rgba(241, 196, 15, 0.5) !important;
+    box-shadow: 0 0 25px rgba(241, 196, 15, 0.6) !important;
+}
+
+
+/* 5. 📊 數據顯示優化 (清晰易讀) */
+
+/* 名字：加粗，顏色加深 */
+.player-name-display {
+    font-size: 1.3em !important;
+    font-weight: 900 !important;
+    margin-bottom: 5px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: #fff !important; /* 在有色玻璃上，白色文字最清楚 */
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3); /* 文字陰影 */
+}
+
+/* 數據列容器 */
+.player-stats {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+}
+
+/* 每一行數據 */
+.player-stats p {
+    margin: 0 !important;
+    font-size: 0.95em !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    border-bottom: 1px solid rgba(255,255,255,0.2) !important; /* 極細白線 */
+    padding-bottom: 3px !important;
+    color: #f0f0f0 !important; /* 淺灰白文字 */
+    font-weight: 500 !important;
+}
+
+/* 數值：加粗高亮 */
+.player-stats .value {
+    font-family: 'Segoe UI', sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 1.1em !important;
+    color: #fff !important; /* 純白數值 */
+    text-shadow: 0 0 5px rgba(0,0,0,0.2);
+}
+
+/* 讓不同屬性的數值有微小的顏色區分 (選用，在有色玻璃上白色最安全) */
+.stat-money .value { color: #fffbe6 !important; } /* 暖白 */
+.stat-svi .value { font-size: 1.2em !important; text-decoration: underline rgba(255,255,255,0.5); }
+
+/* 所在地 */
+.player-stats p:last-child {
+    border: none !important;
+    margin-top: 5px !important;
+    opacity: 0.9;
+}
+
+/* ==========================================
+   === 💎 右側面板升級：毛玻璃 UI 風格 (Glassmorphism) ===
+   === 對應參考圖：透光、圓潤、柔光邊框 ===
+   ========================================== */
+
+/* 1. 右側總容器：重置並套用「大片磨砂玻璃」 */
+#game-log-container {
+    /* --- 玻璃基底 --- */
+    background: rgba(255, 255, 255, 0.35) !important; /* 提高不透明度，確保文字清晰 */
+    backdrop-filter: blur(25px) !important; /* 強力模糊背後的遊戲畫面 */
+    -webkit-backdrop-filter: blur(25px);
+    
+    /* --- 邊框與光影 (模擬玻璃邊緣反光) --- */
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    border-radius: 30px !important; /* 參考圖片的大圓角 */
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.1), /* 柔和的深色投影 */
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important; /* 內發光 */
+
+    /* --- 佈局設定 --- */
+    transform: translateX(20px) !important; /* 保持原本的位置微調 */
+    padding: 20px !important;
+    gap: 20px !important;
+    max-height: 85vh !important;
+    overflow: hidden !important; /* 圓角內裁切 */
+    width: 340px !important; /* 稍微加寬，讓排版更舒服 */
+    z-index: 200;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* 2. 標題文字：像 APP 的標題 (簡潔深色字) */
+#game-log-container h3,
+#svi-ranking-container h3 {
+    color: #2c3e50 !important; /* 深灰藍色，對比玻璃底 */
+    font-size: 1.1em !important;
+    font-weight: 800 !important;
+    margin: 0 0 12px 5px !important;
+    text-shadow: none !important;
+    letter-spacing: 1px;
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* =======================================
+   === 🏆 SVI 排名區塊：懸浮卡片風格 ===
+   ======================================= */
+
+/* 移除原本的容器背景，讓它直接浮在主玻璃上 */
+#svi-ranking-container {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* 排名列表容器 */
+#svi-ranking {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* 卡片間距 */
+}
+
+/* 單個排名的「條狀玻璃卡片」 */
+.rank-item {
+    /* 更白的半透明底，區分層次 */
+    background: rgba(255, 255, 255, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 16px !important; /* 圓潤條狀 */
+    padding: 10px 15px !important;
+    
+    /* 內容排版 */
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    
+    /* 陰影讓它浮起來 */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03) !important;
+    transition: transform 0.2s;
+    color: #444 !important;
+    font-weight: 600 !important;
+}
+
+/* 滑鼠經過特效 */
+.rank-item:hover {
+    transform: scale(1.02);
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 🥇 第一名專屬特效：帶點金色光暈 */
+.rank-item:first-child {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 240, 200, 0.6)) !important;
+    border: 1px solid rgba(255, 215, 0, 0.4) !important;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.15) !important;
+}
+.rank-item:first-child span {
+    color: #b8860b !important; /* 深金色文字 */
+    font-weight: 800 !important;
+}
+
+/* SVI 分數顯示優化 */
+.rank-item-svi {
+    background: rgba(0, 128, 128, 0.1); /* 淺綠底 */
+    color: var(--color-primary) !important;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.9em;
+}
+
+/* =======================================
+   === 📜 遊戲日誌區塊：嵌入式玻璃槽 ===
+   ======================================= */
+
+/* 日誌容器：做成「凹陷」的視覺效果 */
+#game-log {
+    /* 比主玻璃更深一點或更透一點 */
+    background: rgba(0, 0, 0, 0.03) !important; 
+    border-radius: 20px !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    
+    /* 內陰影創造凹陷感 */
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+    
+    padding: 15px !important;
+    height: 100% !important; /* 填滿剩餘空間 */
+    flex-grow: 1;
+    overflow-y: auto !important; /* 確保捲動 */
+    
+    /* 字體設定 */
+    font-size: 0.9em !important;
+    line-height: 1.6 !important;
+}
+
+/* 日誌內的每一條訊息 */
+#game-log p {
+    margin-bottom: 8px !important;
+    padding: 8px 12px !important;
+    background: rgba(255, 255, 255, 0.7) !important; /* 訊息本身也是小卡片 */
+    border-radius: 12px !important;
+    border-bottom: none !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02) !important;
+    animation: fadeInLog 0.3s ease-out;
+}
+
+@keyframes fadeInLog {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 日誌文字顏色優化 (配合淺色背景) --- */
+#game-log p.system { color: #636e72 !important; font-style: italic; background: transparent !important; box-shadow: none !important; padding-left: 0 !important; }
+#game-log p.roll { color: #2d3436 !important; border-left: 4px solid #0984e3 !important; }
+#game-log p.event-good { color: #00695c !important; background: #e0f2f1 !important; border-left: 4px solid #26a69a !important; }
+#game-log p.event-bad { color: #c62828 !important; background: #ffebee !important; border-left: 4px solid #ef5350 !important; }
+#game-log p.invest { color: #ef6c00 !important; background: #fff3e0 !important; border-left: 4px solid #ffa726 !important; }
+#game-log p.jail { color: #fff !important; background: #ff6b6b !important; }
+
+/* =======================================
+   === 🖱️ 美化捲軸 (Scrollbar) ===
+   === 讓捲軸像 iOS 一樣細緻 ===
+   ======================================= */
+
+/* 針對 Chrome/Safari/Edge */
+#game-log::-webkit-scrollbar {
+    width: 6px;
+}
+
+#game-log::-webkit-scrollbar-track {
+    background: transparent; 
+    margin: 10px 0;
+}
+
+#game-log::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15); /* 半透明深色條 */
+    border-radius: 10px;
+}
+
+#game-log::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* ==================================================
+   === 🌿 專業級 CSS 擬真草地 (Eco-Lawn Pro) ===
+   ================================================== */
+
+.board-center {
+    /* 1. 【基底層】深邃的永續綠 (ESG Green) */
+    background-color: #4a7c59 !important; 
+    
+    /* 2. 【紋理層】堆疊多重漸層來製造細節 */
+    background-image: 
+        /* 層次 A: 陽光照射 (中央亮，四周暗) -> 製造立體弧度 */
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 70%),
+        
+        /* 層次 B: 模擬草皮的雜訊顆粒感 (利用細微的重複點點) */
+        radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+        
+        /* 層次 C: 專業球場/公園的「除草條紋」 (45度角) */
+        repeating-linear-gradient(
+            45deg,
+            rgba(0, 0, 0, 0.03) 0px,
+            rgba(0, 0, 0, 0.03) 20px,
+            transparent 20px,
+            transparent 40px
+        ) !important;
+        
+    /* 設定背景大小，讓顆粒感更細緻 */
+    background-size: 100% 100%, 20px 20px, 100% 100% !important;
+
+    /* 3. 【邊界層】打造「公園圍籬」的精緻感 */
+    /* 使用半透明白色邊框，呼應你的玻璃擬態 UI */
+    border: 6px solid rgba(255, 255, 255, 0.3) !important; 
+    border-radius: 16px !important;
+
+    /* 4. 【深邃感】強烈的內陰影，讓草地看起來是「嵌」在棋盤裡的 */
+    box-shadow: 
+        inset 0 10px 40px rgba(0, 40, 20, 0.5), /* 內部深綠陰影 */
+        0 20px 40px rgba(0, 0, 0, 0.2) !important; /* 外部浮空陰影 */
+        
+    /* 清除原本可能的圖片或文字 */
+    content: none !important;
+    position: relative; /* 確保圖層正確 */
+}
+
+/* 移除原本的文字浮水印，讓草地乾乾淨淨 */
+.board-center::before,
+.board-center::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* ==================================================
+   === 🎨 棋格全面美化 (Soft & Comfortable Tiles) ===
+   ================================================== */
+
+/* 1. 全局棋格設定：讓整體看起來舒服、不刺眼 */
+.tile {
+    /* --- 視覺風格 --- */
+    /* 改用柔和的米白/淡綠色，不要用死白 */
+    background: #fbfdfc !important; 
+    
+    /* 移除所有醜醜的黑線 */
+    border: none !important; 
+    
+    /* 圓角：讓它看起來像 APP 圖示或麻將牌 */
+    border-radius: 10px !important;
+    
+    /* 陰影：用影子代替線條，製造立體感 */
+    box-shadow: 
+        0 4px 6px rgba(0,0,0,0.05), /* 輕微浮起 */
+        0 1px 0 rgba(255,255,255,0.8) inset !important; /* 頂部高光 */
+
+    /* --- 版面控制 --- */
+    margin: -1px !important; /* 格子之間留一點縫隙透出草地 */
+    overflow: hidden !important; /* 強制切斷超出的文字 */
+    z-index: 10;
+}
+
+/* 懸停效果：輕輕浮起 */
+.tile:hover {
+    transform: translateY(-3px) scale(1.02) !important;
+    background: #ffffff !important;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15) !important;
+    z-index: 50;
+}
+
+/* 確保文字大小維持，但行高縮小一點避免太擠 */
+.tile-name {
+    font-size: 11px !important; /* 維持你原本的大小 */
+    line-height: 1.2 !important; /* 行距縮小，讓兩行文字更緊湊 */
+    width: 100% !important;
+    padding: 0 2px !important;
+    
+    /* 文字溢出處理：如果太長顯示 ... */
+    white-space: normal !important; /* 允許換行 */
+    word-break: break-all !important; /* 強制長單字換行 */
+}
+
+/* ==================================================
+   === 📐 上下左右：分開設計 (解決溢出問題) ===
+   ================================================== */
+
+/* --- A. 上排 (ID 20-30) 與 下排 (ID 0-10) --- */
+/* 這些格子是「直的」，文字通常沒問題 */
+#space-0, #space-1, #space-2, #space-3, #space-4, #space-5, 
+#space-6, #space-7, #space-8, #space-9, #space-10,
+#space-20, #space-21, #space-22, #space-23, #space-24, 
+#space-25, #space-26, #space-27, #space-28, #space-29, #space-30 {
+    flex-direction: column !important; /* 上下排列 */
+    justify-content: center !important;
+    padding: 4px 2px !important; /* 上下留白少，左右留白多一點 */
+}
+
+/* --- B. 左排 (ID 11-19) 與 右排 (ID 31-39) --- */
+/* 這些格子因為是「橫的」，容易擠壓文字，我們特別調整 */
+#space-11, #space-12, #space-13, #space-14, #space-15, 
+#space-16, #space-17, #space-18, #space-19,
+#space-31, #space-32, #space-33, #space-34, #space-35, 
+#space-36, #space-37, #space-38, #space-39 {
+    
+    /* 這裡有兩個選擇，我預設用「方案一」 */
+    
+    /* [方案一] 維持上下排列，但縮小左右邊距 (最安全) */
+    flex-direction: column !important;
+    padding: 2px 0px !important; /* 左右邊距歸零，爭取最大空間 */
+    
+    /* [方案二] 如果字還是太擠，可以試試看改成「左圖右文」 (需刪除上方三行，解開下方註解) */
+    /*
+    flex-direction: row !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    */
+}
+
+/* 特別針對左右兩側的圖示微調，避免頂到邊 */
+#space-11 .tile-icon, #space-12 .tile-icon, #space-13 .tile-icon, #space-14 .tile-icon, #space-15 .tile-icon,
+#space-16 .tile-icon, #space-17 .tile-icon, #space-18 .tile-icon, #space-19 .tile-icon,
+#space-31 .tile-icon, #space-32 .tile-icon, #space-33 .tile-icon, #space-34 .tile-icon, #space-35 .tile-icon,
+#space-36 .tile-icon, #space-37 .tile-icon, #space-38 .tile-icon, #space-39 .tile-icon {
+    margin-bottom: 2px !important; /* 圖示和文字靠近一點 */
+    transform: scale(0.9); /* 圖示稍微縮小 90% 讓位給文字 */
+}
+
+/* ==================================================
+   === 🏁 角落格子 (起點、監獄等) 特別美化 ===
+   ================================================== */
+.tile-corner {
+    background: #e3f2fd !important; /* 淡淡的藍色，區分特殊格 */
+    box-shadow: 
+        inset 0 0 10px rgba(255,255,255,0.8),
+        0 4px 6px rgba(0,0,0,0.1) !important;
+}
+
+.tile-corner .tile-name {
+    font-weight: 900 !important;
+    color: #0277bd !important;
+}
+/* 隱藏顏色條底部的分隔線 */
+.property-color-bar {
+    border-bottom: none !important;
+}
+/* ==================================================
+   === ♟️ 棋子美化：Q彈 3D 籌碼風格 (3D Pop Token) ===
+   ================================================== */
+
+.pawn {
+    /* 1. 尺寸加大：原本可能太小，稍微加大一點更有存在感 */
+    width: 32px !important;
+    height: 32px !important;
+    
+    /* 2. 外觀造型：厚實的圓形籌碼 */
+    /* 背景色會由 JS 的 inline-style 控制，這裡我們加強邊框和質感 */
+    border: 3px solid #ffffff !important; /* 粗白邊框，像貼紙或籌碼 */
+    border-radius: 50% !important;
+    
+    /* 3. 關鍵陰影：製造「浮空」與「厚度」的視覺錯覺 */
+    box-shadow: 
+        0 4px 0 rgba(0,0,0,0.2),  /* 第一層：模擬棋子厚度 (硬陰影) */
+        0 8px 10px rgba(0,0,0,0.3) !important; /* 第二層：浮在地面的陰影 (軟陰影) */
+    
+    /* 4. 排版設定 */
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    
+    /* 字體大小 (Emoji) */
+    font-size: 18px !important; 
+    line-height: 1 !important;
+    
+    /* 5. 動畫設定：讓移動時有彈性 */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    z-index: 100 !important; /* 確保永遠在格子上面 */
+    
+    /* 修正位置：因為加大了尺寸，稍微往回拉一點確保居中 */
+    margin: -4px 0 0 -4px; 
+}
+
+/* 🌟 增加一點「塑膠/玻璃光澤」的高光 */
+.pawn::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 25%;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.8), transparent);
+    pointer-events: none;
+}
+
+/* 🖱️ 滑鼠移過去時：跳起來！(方便在重疊時查看) */
+.pawn:hover {
+    transform: translateY(-15px) scale(1.2) !important;
+    z-index: 999 !important;
+    box-shadow: 
+        0 15px 20px rgba(0,0,0,0.3),
+        0 0 0 2px #fff !important;
+    cursor: pointer;
+}
+
+/* 針對目前回合玩家的棋子，加一個呼吸燈光暈 */
+/* (注意：這需要配合 JS 邏輯，如果 JS 沒有給當前棋子加 class，這行可能不會生效，但寫著無妨) */
+.pawn.active-turn {
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.8) !important;
+}
+
+/* 1. 關鍵修正：允許內容「凸出」格子外面 */
+/* 這是解釋框能顯示出來的關鍵，必須覆蓋掉之前的 hidden */
+.tile {
+    overflow: visible !important; 
+}
+
+/* 2. 當格子被點擊 (show-popover) 時的層級設定 */
+.tile.show-popover {
+    /* 側邊欄的 z-index 大約是 200
+       所以這裡設 1000，保證格子會浮在所有面板之上 
+    */
+    z-index: 1000 !important;
+    
+    /* 確保格子保持原本形狀，不要因為層級變高而跑版 */
+    transform: none !important; 
+    
+    /* 加強邊框，讓玩家知道現在選中了這格 */
+    box-shadow: 0 0 0 3px #00bcd4, 0 10px 25px rgba(0,0,0,0.5) !important;
+}
+
+/* 3. 確保解釋框本體 (::after) 和箭頭 (::before) 也在最上層 */
+.tile.show-popover::after,
+.tile.show-popover::before {
+    z-index: 1001 !important; /* 比格子本體再高一點 */
+    
+    /* 強制顯示 */
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* 4. 微調解釋框位置，避免跑到螢幕外面 */
+/* 針對上方的一排 (ID 20-30)，解釋框顯示在「下方」 */
+#space-20.show-popover::after, #space-21.show-popover::after, 
+#space-22.show-popover::after, #space-23.show-popover::after, 
+#space-24.show-popover::after, #space-25.show-popover::after, 
+#space-26.show-popover::after, #space-27.show-popover::after, 
+#space-28.show-popover::after, #space-29.show-popover::after, 
+#space-30.show-popover::after {
+    top: 100% !important;
+    bottom: auto !important;
+    margin-top: 15px !important;
+}
+
+/* 針對左側儀表板附近的格子 (ID 11-19)，讓解釋框稍微往右偏，避免被擋住 */
+#space-11.show-popover::after, #space-12.show-popover::after, 
+#space-13.show-popover::after, #space-14.show-popover::after, 
+#space-15.show-popover::after, #space-16.show-popover::after, 
+#space-17.show-popover::after, #space-18.show-popover::after, 
+#space-19.show-popover::after {
+    left: 120% !important; /* 往右移 */
+    transform: translateX(0) !important; /* 取消置中，改為靠左對齊格子 */
+}
+
+/* ==================================================
+   === 🧭 智慧定位修復：讓左右解釋框「向內對齊」 ===
+   === 解決被側邊欄擋住的問題 ===
+   ================================================== */
+
+/* 1. 確保被點擊的格子層級最高，且允許內容凸出去 */
+.tile.show-popover {
+    z-index: 2000 !important; /* 比側邊欄 (z-index: 200) 高很多 */
+    overflow: visible !important; /* 關鍵！讓解釋框可以超出格子邊界 */
+}
+
+/* 2. 左側格子 (ID 31-39)：位於左邊，要往【右】彈出 */
+/* 包含：SDG7風力, 知識卡, 地熱, 決策, 航空, 問答, 碳權, 社會事件, 全球供應鏈 */
+#space-31.show-popover::after, #space-32.show-popover::after, 
+#space-33.show-popover::after, #space-34.show-popover::after, 
+#space-35.show-popover::after, #space-36.show-popover::after, 
+#space-37.show-popover::after, #space-38.show-popover::after, 
+#space-39.show-popover::after {
+    /* 定位設定 */
+    top: 50% !important;
+    left: 100% !important; /* 移到格子的右側邊緣 */
+    bottom: auto !important;
+    right: auto !important;
+    
+    /* 偏移修正：垂直置中，並往右推一點 */
+    transform: translateY(-50%) translateX(15px) !important; 
+    
+    /* 確保樣式 */
+    margin: 0 !important;
+}
+
+/* 左側格子的箭頭：指向左邊 (連結格子) */
+#space-31.show-popover::before, #space-32.show-popover::before, 
+#space-33.show-popover::before, #space-34.show-popover::before, 
+#space-35.show-popover::before, #space-36.show-popover::before, 
+#space-37.show-popover::before, #space-38.show-popover::before, 
+#space-39.show-popover::before {
+    top: 50% !important;
+    left: 100% !important;
+    bottom: auto !important;
+    
+    transform: translateY(-50%);
+    margin-left: -1px !important; /* 接合處微調 */
+    
+    /* 箭頭朝左：透明、白色、透明、透明 */
+    border-color: transparent #fff transparent transparent !important;
+}
+
+
+/* 3. 右側格子 (ID 11-19)：位於右邊，要往【左】彈出 */
+/* 包含：rPET, 分類挑戰, 綠色供應鏈, 決策, 太陽能, 再生能源, 社會事件, 問答, 污染工廠 */
+#space-11.show-popover::after, #space-12.show-popover::after, 
+#space-13.show-popover::after, #space-14.show-popover::after, 
+#space-15.show-popover::after, #space-16.show-popover::after, 
+#space-17.show-popover::after, #space-18.show-popover::after, 
+#space-19.show-popover::after {
+    /* 定位設定 */
+    top: 50% !important;
+    right: 100% !important; /* 移到格子的左側邊緣 */
+    left: auto !important;
+    bottom: auto !important;
+    
+    /* 偏移修正：垂直置中，並往左推一點 */
+    transform: translateY(-50%) translateX(-15px) !important;
+    
+    /* 確保樣式 */
+    margin: 0 !important;
+}
+
+/* 右側格子的箭頭：指向右邊 (連結格子) */
+#space-11.show-popover::before, #space-12.show-popover::before, 
+#space-13.show-popover::before, #space-14.show-popover::before, 
+#space-15.show-popover::before, #space-16.show-popover::before, 
+#space-17.show-popover::before, #space-18.show-popover::before, 
+#space-19.show-popover::before {
+    top: 50% !important;
+    right: 100% !important;
+    left: auto !important;
+    bottom: auto !important;
+    
+    transform: translateY(-50%);
+    margin-right: -1px !important;
+    
+    /* 箭頭朝右：透明、透明、透明、白色 */
+    border-color: transparent transparent transparent #fff !important;
+}
+
+/* ==================================================
+   === 🃏 機會卡修正：正面紅色問號 -> 背面回歸原樣 ===
+   ================================================== */
+
+/* 1. 正面：改成紅色漸層 + 問號 */
+.card-front {
+    /* 使用警示紅漸層 */
+    background: linear-gradient(135deg, #ac3b3b 0%, #e45a5a 100%) !important;
+    
+    /* 加上白色邊框增加質感 */
+    border: 4px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.2) !important;
+    color: #fff !important;
+}
+
+/* 正面的問號 icon */
+.card-front .card-icon {
+    font-size: 7rem !important;
+    margin: 0 !important;
+    /* 讓問號有浮起來的陰影 */
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+    /* 讓問號緩慢浮動 */
+    animation: floatIcon 3s ease-in-out infinite;
+}
+
+/* 2. 背面：完全恢復原本的「白底」設計 */
+.card-back {
+    background: #ffffff !important; /* 變回白底 */
+    color: #333 !important; /* 變回深色字 */
+    box-shadow: none !important; /* 移除內部陰影 */
+}
+
+/* 恢復原本的邊框邏輯 (好運綠框、壞運紅框) */
+.random-card.card-good .card-back {
+    border: 8px solid #3cb371 !important; /* 綠色粗框 */
+}
+
+.random-card.card-bad .card-back {
+    border: 8px solid #ff6347 !important; /* 紅色粗框 */
+}
+
+/* 3. 修正背面文字顏色 (確保在白底上看得到) */
+.card-back h3 {
+    color: #000 !important;
+    text-shadow: none !important;
+    font-size: 1.5em !important;
+}
+
+.card-back #random-event-desc {
+    color: #555 !important;
+    font-size: 1.1em !important;
+}
+
+.card-back #random-event-effect {
+    background: transparent !important;
+    color: #333 !important;
+    padding: 0 !important;
+    margin-top: 10px !important;
+    font-weight: bold;
+}
+
+/* 問號浮動動畫 */
+@keyframes floatIcon {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* =======================================
+   === 🧘 反思休息區 (Rest Modal) ===
+   ======================================= */
+.rest-content {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f8e9 100%) !important;
+    border: 4px solid #a5d6a7 !important; /* 柔和的綠框 */
+    border-radius: 20px !important;
+    text-align: center;
+    max-width: 380px !important;
+}
+
+/* 圖示動畫容器 */
+.rest-icon-container {
+    position: relative;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 中間的打坐人 */
+.rest-icon {
+    font-size: 4rem;
+    animation: breathe 3s ease-in-out infinite; /* 呼吸動畫 */
+}
+
+/* 飄動的葉子 */
+.rest-leaf {
+    font-size: 2rem;
+    position: absolute;
+    top: 0;
+    right: 30%;
+    opacity: 0;
+    animation: floatLeaf 3s ease-in-out infinite;
+    animation-delay: 1s;
+}
+
+/* 呼吸動畫 (忽大忽小) */
+@keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* 葉子飄落動畫 */
+@keyframes floatLeaf {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(20px) rotate(45deg); opacity: 0; }
+}
+
+/* ==================================================
+   === 🧠 ESG 問答格：益智節目風格 (Quiz Show UI) ===
+   ================================================== */
+
+/* 1. 問答視窗本體：加寬、加質感 */
+#quiz-modal .modal-content {
+    background: #f8fcfb !important; /* 極淡的薄荷白 */
+    border-radius: 24px !important;
+    border: 4px solid #fff !important;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2) !important;
+    max-width: 550px !important; /* 稍微加寬，讓選項好放 */
+    padding: 0 !important; /* 清除內距，由內部元素控制 */
+    overflow: hidden; /* 讓標題背景不溢出圓角 */
+}
+
+/* 2. 標題區：漂亮的漸層頂部 */
+#quiz-modal h3 {
+    background: linear-gradient(135deg, #005f73 0%, #42534a 100%); /* 鮮豔的綠色漸層 */
+    color: white !important;
+    padding: 25px;
+    margin: 0 !important;
+    font-size: 1.8em;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+/* 3. 難度選擇區：變成三張卡片 */
+#quiz-difficulty-select {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#quiz-difficulty-select h4 {
+    color: #555;
+    margin-bottom: 15px;
+    font-size: 1.2em;
+}
+
+/* 難度按鈕美化 */
+#quiz-difficulty-select button {
+    background: white !important;
+    color: #333 !important;
+    border: 2px solid #eee !important;
+    border-radius: 15px !important;
+    padding: 15px 20px !important;
+    font-size: 1.1em;
+    font-weight: bold;
+    text-align: left;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 0 #e0e0e0 !important; /* 3D 按鈕感 */
+}
+
+/* 難度懸停效果 - 根據不同難度給顏色 */
+#quiz-difficulty-select button:nth-child(2):hover { /* 簡單 */
+    border-color: #2ecc71 !important;
+    background: #e8f5e9 !important;
+    transform: translateX(5px);
+}
+#quiz-difficulty-select button:nth-child(3):hover { /* 中等 */
+    border-color: #3498db !important;
+    background: #e3f2fd !important;
+    transform: translateX(5px);
+}
+#quiz-difficulty-select button:nth-child(4):hover { /* 困難 */
+    border-color: #9b59b6 !important;
+    background: #f3e5f5 !important;
+    transform: translateX(5px);
+}
+
+/* 4. 題目區域 */
+#quiz-question-area {
+    padding: 25px 30px 30px 30px;
+    text-align: left;
+}
+
+#quiz-question {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #2c3e50;
+    line-height: 1.5;
+    margin-bottom: 25px;
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    border-left: 5px solid #00b09b; /* 左側綠線強調 */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+/* 5. 選項按鈕：大顆膠囊按鈕 */
+#quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quiz-option-btn {
+    background-color: white !important;
+    color: #444 !important;
+    border: 2px solid #ddd !important;
+    border-radius: 50px !important; /* 膠囊狀 */
+    padding: 12px 20px !important;
+    font-size: 1.1em !important;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    position: relative;
+    padding-left: 45px !important; /* 留空間給 ABCD */
+}
+
+/* 自動加上 ABCD 序號 */
+.quiz-option-btn::before {
+    content: ''; /* JS 已經有寫選項文字了，這裡用樣式裝飾即可 */
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+}
+
+/* 滑鼠移過去 */
+.quiz-option-btn:hover:not(:disabled) {
+    border-color: #00b09b !important;
+    background: #e0f2f1 !important;
+    color: #00695c !important;
+    transform: scale(1.02);
+    box-shadow: 0 4px 10px rgba(0, 176, 155, 0.2);
+}
+.quiz-option-btn:hover::before {
+    background: #00b09b;
+}
+
+/* --- 答對/答錯狀態 --- */
+.quiz-option-btn.correct {
+    background-color: #d1fae5 !important; /* 淺綠底 */
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: bold;
+}
+.quiz-option-btn.correct::after {
+    content: '✔';
+    position: absolute;
+    right: 20px;
+    font-weight: bold;
+}
+
+.quiz-option-btn.wrong {
+    background-color: #fee2e2 !important; /* 淺紅底 */
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    opacity: 0.7;
+}
+.quiz-option-btn.wrong::after {
+    content: '✖';
+    position: absolute;
+    right: 20px;
+    font-weight: bold;
+}
+
+/* 6. 結果與解析區 */
+#quiz-result {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 1.1em;
+    line-height: 1.5;
+    animation: popUp 0.3s ease-out;
+}
+
+/* 答對的結果框 */
+.quiz-result-correct {
+    background: #e8f5e9;
+    border: 2px solid #a5d6a7;
+    color: #2e7d32;
+}
+
+/* 答錯的結果框 */
+.quiz-result-wrong {
+    background: #ffebee;
+    border: 2px solid #ef9a9a;
+    color: #c62828;
+}
+
+/* 7. 確認按鈕 */
+#quiz-confirm-btn {
+    width: 100%;
+    margin-top: 15px;
+    background: #333 !important;
+    border-radius: 12px !important;
+    padding: 15px !important;
+}
+#quiz-confirm-btn:hover {
+    background: #555 !important;
+    transform: translateY(-2px);
+}
+
+@keyframes popUp {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#quiz-result:empty {
+    display: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+}
+
+/* ==================================================
+   === 🏆 結算畫面：ESG 黑金頒獎典禮 + 煙火 ===
+   ================================================== */
+
+/* 1. 煙火畫布：覆蓋整個視窗 */
+#fireworks-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* 讓滑鼠可以穿透煙火點擊按鈕 */
+    z-index: 1; /* 在背景之上，內容之下 */
+}
+
+/* 2. 視窗本體：深邃質感 */
+#win-modal .modal-content {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%) !important;
+    border: 4px solid #ffd700 !important; /* 金色邊框 */
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.3), inset 0 0 30px rgba(0,0,0,0.5) !important;
+    color: #fff !important;
+    max-width: 500px !important;
+    padding: 40px 30px !important;
+    border-radius: 30px !important;
+    text-align: center;
+    position: relative;
+    z-index: 10; /* 確保內容浮在煙火上面 */
+    overflow: hidden;
+}
+
+/* 3. 冠軍標題：金色漸層字 */
+#win-modal h2 {
+    font-size: 3em !important;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+    -webkit-background-clip: text;
+    color: transparent !important;
+    text-shadow: 0 5px 10px rgba(0,0,0,0.5);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+/* 4. 冠軍名字與分數 */
+#winner-name {
+    font-size: 1.8em !important;
+    color: #fff !important;
+    margin: 10px 0 !important;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+#winner-score {
+    font-size: 1.4em !important;
+    color: #4caf50 !important; /* 綠色強調 SVI */
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.1);
+    display: inline-block;
+    padding: 5px 20px;
+    border-radius: 20px;
+    margin-bottom: 30px !important;
+}
+
+/* 5. 排名列表：頒獎台風格 */
+#final-ranking {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+#final-ranking .rank-item {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff !important;
+    padding: 12px 20px !important;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1em;
+    transition: transform 0.2s;
+}
+
+#final-ranking .rank-item:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    transform: scale(1.02);
+}
+
+/* 第一名特別樣式：金牌 */
+#final-ranking .rank-item:nth-child(2) { /* 標題佔了第一個child */
+    background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(0,0,0,0)) !important;
+    border: 1px solid #ffd700 !important;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+/* 第二名：銀牌 */
+#final-ranking .rank-item:nth-child(3) {
+    border: 1px solid #c0c0c0 !important;
+}
+/* 第三名：銅牌 */
+#final-ranking .rank-item:nth-child(4) {
+    border: 1px solid #cd7f32 !important;
+}
+
+/* 6. 重新開始按鈕：發光特效 */
+.restart-btn {
+    background: linear-gradient(45deg, #ff512f, #dd2476) !important;
+    border: none !important;
+    padding: 15px 50px !important;
+    font-size: 1.5em !important;
+    border-radius: 50px !important;
+    box-shadow: 0 10px 20px rgba(221, 36, 118, 0.4) !important;
+    animation: pulseBtn 2s infinite;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+}
+
+@keyframes pulseBtn {
+    0% { box-shadow: 0 0 0 0 rgba(221, 36, 118, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(221, 36, 118, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(221, 36, 118, 0); }
+}
+
+/* ==================================================
+   === 💰 投資購買視窗：高級合約風格 (Premium Deal) ===
+   ================================================== */
+
+/* 1. 視窗容器：像一張精緻的厚卡紙 */
+#property-action-modal .modal-content {
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    border: none !important;
+    padding: 0 !important; /* 清除預設內距，由內部控制 */
+    overflow: hidden; /* 讓標題背景切齊圓角 */
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25) !important;
+    max-width: 450px !important;
+}
+
+/* 2. 標題區：深綠色漸層橫幅 (像是文件夾的頭) */
+#property-modal-title {
+    background: linear-gradient(135deg, #7C9788 0%, #8A9585 100%); 
+    color: white !important;
+    margin: 0 !important;
+    padding: 25px 20px;
+    font-size: 1.8em;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+/* 裝飾：標題旁加個建築物 icon */
+#property-modal-title::before {
+    content: '🏢';
+    margin-right: 10px;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2));
+}
+
+/* 3. 描述文字 */
+#property-modal-desc {
+    padding: 20px 30px 10px 30px;
+    color: #555;
+    font-size: 1.1em;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+/* 4. 數據與價格區塊 (Impact Area) */
+#property-modal-impact {
+    background: #f8f9fa; /* 淺灰底區分 */
+    margin: 0 !important;
+    padding: 20px 25px !important;
+    border-top: 1px dashed #ddd; /* 分隔線 */
+    
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 價格特別強化 */
+#property-modal-impact p:first-child {
+    font-size: 1.8em !important;
+    color: #daa520 !important; /* 金色 */
+    font-weight: 900 !important;
+    text-align: center;
+    margin: 5px 0 15px 0 !important;
+    background: #fff;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(218, 165, 32, 0.15);
+    border: 2px solid #eee;
+}
+
+/* 讓數據變成「膠囊」 */
+#property-modal-impact p {
+    font-size: 1.1em !important;
+    margin: 0 !important;
+    padding: 8px 15px;
+    background: white;
+    border-radius: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* 5. 按鈕區域 */
+#property-action-modal .decision-buttons {
+    padding: 0 30px 30px 30px; /* 把按鈕包在視窗底部 */
+    margin-top: 0 !important;
+    display: flex;
+    gap: 15px;
+}
+
+/* 購買按鈕：金光閃閃 */
+#property-btn-buy {
+    background: linear-gradient(to bottom, #f1c40f, #f39c12) !important;
+    color: white !important;
+    border: none !important;
+    font-size: 1.2em !important;
+    padding: 15px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 5px 0 #d35400 !important; /*立體厚度 */
+    transition: all 0.1s;
+    flex: 1.5; /* 讓購買按鈕比較大 */
+}
+
+#property-btn-buy:active {
+    transform: translateY(5px);
+    box-shadow: none !important;
+}
+
+/* 放棄按鈕：低調的灰 */
+#property-btn-skip {
+    background: #ecf0f1 !important;
+    color: #7f8c8d !important;
+    border: 2px solid #bdc3c7 !important;
+    border-radius: 12px !important;
+    flex: 1;
+    box-shadow: none !important;
+}
+#property-btn-skip:hover {
+    background: #bdc3c7 !important;
+    color: white !important;
+}
+/* ==================================================
+   === 💎 購買視窗 2.0：對齊修復與配色升級 ===
+   ================================================== */
+
+/* 1. 數據顯示區 (Impact Area) 往上移了，美化它 */
+#property-modal-impact {
+    background: #f4f7f6 !important;
+    padding: 20px !important;
+    border-bottom: 1px solid #eee;
+    border-top: none !important; /* 移除舊線條 */
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+/* 價格標籤 */
+.price-tag {
+    font-size: 2.2em;
+    font-weight: 900;
+    color: #2d3436;
+    background: #fff;
+    padding: 10px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border: 2px solid #ffd700; /* 金色邊框呼應 */
+    display: inline-block;
+}
+
+/* 數據膠囊列 */
+.stats-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* 數據膠囊 */
+.stat-pill {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.95em;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+}
+.stat-pill.eco { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.stat-pill.carbon { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+.stat-pill.neutral { background: #eee; color: #555; }
+
+/* 資金不足警示 */
+.warning-text {
+    color: #e74c3c;
+    font-weight: bold;
+    margin: 0;
+    animation: shake 0.5s;
+}
+
+/* 2. 按鈕區域：強制對齊與等高 */
+#property-action-modal .decision-buttons {
+    display: flex !important;
+    gap: 15px !important;
+    padding: 20px 30px 30px 30px !important;
+    margin: 0 !important;
+    align-items: stretch !important; /* 強制等高 */
+}
+
+/* 通用按鈕樣式 (重置) */
+#property-btn-buy, 
+#property-btn-skip {
+    flex: 1 !important; /* 左右各佔 50% */
+    padding: 15px 0 !important; /* 上下留白一致 */
+    font-size: 1.1em !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.1) !important; /* 立體感 */
+}
+
+/* 💰 購買按鈕：質感流金 (呼應背景深綠) */
+#property-btn-buy {
+    /* 金色漸層，在深綠背景上很跳 */
+    background: linear-gradient(to bottom, #f1c40f, #f39c12) !important; 
+    color: #fff !important;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+}
+#property-btn-buy:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+#property-btn-buy:active {
+    transform: translateY(2px);
+    box-shadow: none !important;
+}
+
+/* 禁用狀態 (資金不足) */
+#property-btn-buy.disabled {
+    background: #dfe6e9 !important;
+    color: #b2bec3 !important;
+    cursor: not-allowed;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* 👋 放棄按鈕：深鐵灰 (搭配性高) */
+#property-btn-skip {
+    background: #636e72 !important;
+    color: #fff !important;
+}
+#property-btn-skip:hover {
+    background: #2d3436 !important;
+    transform: translateY(-2px);
+}
+#property-btn-skip:active {
+    transform: translateY(2px);
+    box-shadow: none !important;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* ==================================================
+   === 🎨 最終排版修復：緊湊置中 (Compact & Clean) ===
+   === 解決高度不足與文字被切掉的問題 ===
+   ================================================== */
+
+/* 1. 內容容器：改用 center (置中)，移除分散對齊 */
+.tile-content {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important; /* 關鍵！緊密集中在中間 */
+    align-items: center !important;
+    height: 100% !important;
+    width: 100% !important;
+    padding: 0px !important; /* 移除內距，爭取空間 */
+    gap: 0px !important;     /* 元素之間不留縫隙 */
+    overflow: visible !important;
+}
+
+/* 2. 圖示：稍微縮小，確保上面不會被切掉 */
+.tile-icon {
+    font-size: 1.4em !important; 
+    margin: 0 0 1px 0 !important;
+    line-height: 1.1 !important;
+    flex-shrink: 0;
+}
+
+/* 3. 文字：設定行高與大小 */
+.tile-name {
+    font-size: 0.65em !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important; /* 行距縮小 */
+    text-align: center;
+    color: #2c3e50;
+    margin: 0 !important;
+    width: 95%;
+    
+    /* 限制最多顯示 2 行 */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 4. 價格：移除膠囊背景，改回簡潔文字 (最省空間) */
+.tile-price {
+    font-size: 0.6em !important;
+    font-weight: 700 !important;
+    color: #555 !important; /* 深灰色字，清晰好看 */
+    background: transparent !important; /* ❌ 移除背景色 */
+    padding: 0 !important; /* ❌ 移除內距 */
+    margin-top: 1px !important;
+    white-space: nowrap;
+}
+
+/* ==================================================
+   === 🚑 特別針對左右兩側 (高度很矮的格子) ===
+   ================================================== */
+/* 針對這兩排，圖示再縮小一點點，保證放得下 */
+#space-11 .tile-icon, #space-12 .tile-icon, #space-13 .tile-icon, 
+#space-14 .tile-icon, #space-15 .tile-icon, #space-16 .tile-icon, 
+#space-17 .tile-icon, #space-18 .tile-icon, #space-19 .tile-icon,
+#space-31 .tile-icon, #space-32 .tile-icon, #space-33 .tile-icon, 
+#space-34 .tile-icon, #space-35 .tile-icon, #space-36 .tile-icon, 
+#space-37 .tile-icon, #space-38 .tile-icon, #space-39 .tile-icon {
+    font-size: 1.2em !important; /* 縮小到 1.2em */
+}
+
+/* 確保所有定位回歸自然流動 */
+.tile-price, .tile-name, .tile-icon {
+    position: static !important;
+    transform: none !important;
+}

@@ -1,0 +1,472 @@
+[
+    {
+      "id": 1,
+      "question": "哪一項是環境保護的行為？",
+      "options": ["隨手關燈", "整晚開燈", "亂丟垃圾", "浪費水"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "隨手關燈可節能減碳，是最簡單的環保行動。"
+    },
+    {
+      "id": 2,
+      "question": "下列哪一項屬於再生能源？",
+      "options": ["太陽能", "石油", "煤炭", "柴油"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "太陽能來自自然、不會耗盡，是典型再生能源。"
+    },
+    {
+      "id": 3,
+      "question": "想要減少塑膠垃圾，下列哪一個做法最佳？",
+      "options": ["自備環保杯", "買瓶裝水", "用一次性吸管", "每天多拿塑膠袋"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "重複使用容器可有效減少一次性塑膠量。"
+    },
+    {
+      "id": 4,
+      "question": "哪一個行為能降低交通碳排放？",
+      "options": ["搭乘大眾交通", "開車繞路", "怠速停車", "常開高速"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "大眾交通每人碳排遠低於自用車。"
+    },
+    {
+      "id": 5,
+      "question": "下列哪一項是可回收資源？",
+      "options": ["乾淨寶特瓶", "衛生紙", "用過的面紙", "髒污餐盒"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "PET 寶特瓶可再生為再生塑料，是循環經濟重要材料。"
+    },
+    {
+      "id": 6,
+      "question": "全球暖化的主要原因是？",
+      "options": ["溫室氣體排放增加", "地球變老", "空氣變冷", "海水變藍"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "二氧化碳等溫室氣體使熱量滯留，導致暖化。"
+    },
+    {
+      "id": 7,
+      "question": "節能最有效的方法之一是？",
+      "options": ["使用節能家電", "一直開冷氣", "待機不關電", "開燈到天亮"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "節能家電效率較高，可降低整體電力消耗。"
+    },
+    {
+      "id": 8,
+      "question": "海洋垃圾最主要的來源是？",
+      "options": ["塑膠廢棄物", "貝殼", "海藻", "礁石"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "塑膠在海中不易分解，造成長期汙染。"
+    },
+    {
+      "id": 9,
+      "question": "種樹有助於？",
+      "options": ["吸收二氧化碳", "製造垃圾", "增加廢熱", "產生光害"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "樹木是天然碳匯，可吸收 CO₂。"
+    },
+    {
+      "id": 10,
+      "question": "哪一個行為可節省用水？",
+      "options": ["縮短洗澡時間", "開水不關", "洗車用大量水", "長時間泡澡"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "縮短洗澡能有效降低生活用水量。"
+    },
+  
+    {
+      "id": 11,
+      "question": "回收前的寶特瓶應該？",
+      "options": ["倒空並壓扁", "裝滿水", "放食物", "用火烤"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "倒空壓扁可節省回收運輸體積。"
+    },
+    {
+      "id": 12,
+      "question": "以下哪一種垃圾分類屬正確？",
+      "options": ["紙類與塑膠分開", "所有垃圾混一起", "玻璃丟一般垃圾", "金屬丟廚餘"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "紙類與塑膠分類回收可提高再利用效率。"
+    },
+    {
+      "id": 13,
+      "question": "企業公布 ESG 報告書主要目的為？",
+      "options": ["提高透明度", "娛樂大眾", "增加廣告", "裝飾網站"],
+      "answer": "A",
+      "category": "ESG",
+      "explanation": "ESG 報告提升企業資訊公開與問責程度。"
+    },
+    {
+      "id": 14,
+      "question": "ESG 中的 E 代表什麼？",
+      "options": ["環境", "娛樂", "效率", "能源補助"],
+      "answer": "A",
+      "category": "ESG",
+      "explanation": "E = Environment，指環境永續相關指標。"
+    },
+    {
+      "id": 15,
+      "question": "ESG 中的 S 代表什麼？",
+      "options": ["社會", "速度", "商品", "稅務"],
+      "answer": "A",
+      "category": "ESG",
+      "explanation": "S = Social，包含員工照顧、公益等議題。"
+    },
+    {
+      "id": 16,
+      "question": "ESG 中的 G 指的是？",
+      "options": ["公司治理", "自然資源", "綠能", "政府補助"],
+      "answer": "A",
+      "category": "ESG",
+      "explanation": "G = Governance，重視企業管理透明與誠信。"
+    },
+    {
+      "id": 17,
+      "question": "節電時最推薦的冷氣設定溫度為？",
+      "options": ["26-28 度", "18 度", "15 度", "30 度"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "26-28 度最省電也最舒適。"
+    },
+    {
+      "id": 18,
+      "question": "以下哪個是不當的環保行為？",
+      "options": ["亂丟垃圾", "隨手關燈", "減塑", "分類回收"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "亂丟垃圾會造成環境污染。"
+    },
+    {
+      "id": 19,
+      "question": "企業推動節能設備的目的為？",
+      "options": ["降低能源使用", "增加浪費", "讓機器變大聲", "降低產品品質"],
+      "answer": "A",
+      "category": "ESG",
+      "explanation": "節能設備能降低電力消耗與成本。"
+    },
+    {
+      "id": 20,
+      "question": "循環經濟的核心概念是？",
+      "options": ["資源再利用", "一次用完即丟", "大量浪費", "增加廢棄物"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "循環經濟推動資源延長使用、減少廢棄物。"
+    },
+  
+    {
+      "id": 21,
+      "question": "為何企業要減少碳排放？",
+      "options": ["減緩氣候變遷影響", "讓空氣變重", "讓天空變黑", "增加能源浪費"],
+      "answer": "A",
+      "category": "Climate",
+      "explanation": "降低碳排有助應對氣候變遷、提升企業競爭力。"
+    },
+    {
+      "id": 22,
+      "question": "保護水資源的方式為？",
+      "options": ["定期檢查漏水", "不管漏水", "一直開水", "洗車用大量水"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "漏水會造成大量水資源浪費。"
+    },
+    {
+      "id": 23,
+      "question": "乾電池應該如何處理？",
+      "options": ["投入電池回收桶", "丟一般垃圾", "燒掉", "埋在土裡"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "乾電池含金屬，應專區回收避免污染。"
+    },
+    {
+      "id": 24,
+      "question": "玻璃瓶回收前應該？",
+      "options": ["清洗並分類", "裝滿液體", "敲碎", "和廚餘丟一起"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "乾淨分類可提高回收利用率。"
+    },
+    {
+      "id": 25,
+      "question": "企業舉辦志工活動屬於 ESG 的哪部分？",
+      "options": ["社會", "環境", "財務", "稅務"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "志工服務與公益均屬於 S－社會面向。"
+    },
+    {
+      "id": 26,
+      "question": "企業提供員工安全教育主要屬於？",
+      "options": ["社會面（S）", "環境面（E）", "治理面（G）", "財務管理"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "員工健康與安全屬於社會面。"
+    },
+    {
+      "id": 27,
+      "question": "下列何者屬於節能行為？",
+      "options": ["拔掉不使用的插頭", "不關燈", "冷氣開到最低", "整天充電"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "待機用電也會消耗能源。"
+    },
+    {
+      "id": 28,
+      "question": "廢棄物分類的目的是？",
+      "options": ["提升回收效率", "增加垃圾量", "讓垃圾更亂", "難以處理"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "正確分類可協助資源再利用。"
+    },
+    {
+      "id": 29,
+      "question": "以下哪個屬於低碳交通工具？",
+      "options": ["腳踏車", "機車", "汽車", "貨車"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "腳踏車是零排放交通工具。"
+    },
+    {
+      "id": 30,
+      "question": "淨零排放的目標是？",
+      "options": ["減少或抵銷碳排放", "增加污染量", "提高廢氣排放", "使溫室氣體倍增"],
+      "answer": "A",
+      "category": "Climate",
+      "explanation": "淨零指排放與吸收達平衡。"
+    },
+  
+    {
+      "id":31,
+      "question": "公司定期公布財報屬於 ESG 哪一面向？",
+      "options": ["治理面（G）", "環境面（E）", "社會面（S）", "市場面"],
+      "answer": "A",
+      "category": "Governance",
+      "explanation": "資訊透明度屬治理面。"
+    },
+    {
+      "id": 32,
+      "question": "減少使用一次性用品能達成？",
+      "options": ["降低廢棄物", "增加污染", "提升垃圾量", "讓環境惡化"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "減少一次性用品即減少源頭廢棄物。"
+    },
+    {
+      "id": 33,
+      "question": "在辦公室最有效的節電方式是？",
+      "options": ["不用設備時關機", "亮燈到下班", "冷氣開到16度", "電腦一直待機"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "不用設備關機能節省大量電力。"
+    },
+    {
+      "id": 34,
+      "question": "企業採用太陽能屬於？",
+      "options": ["環境永續", "娛樂活動", "純財務行為", "行銷策略"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "太陽能能降低碳排，提高綠能使用比例。"
+    },
+    {
+      "id": 35,
+      "question": "支援弱勢學生的獎助學金屬於哪項 ESG 類別？",
+      "options": ["社會（S）", "環境（E）", "治理（G）", "財務"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "教育公益屬於社會面向。"
+    },
+    {
+      "id": 36,
+      "question": "員工健康檢查屬於？",
+      "options": ["社會面（S）", "環境面（E）", "治理面（G）", "財務管理"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "健康與福祉為社會重要指標。"
+    },
+    {
+      "id": 37,
+      "question": "企業使用 rPET 再生料製品的環境效益為？",
+      "options": ["降低塑膠原料需求", "增加廢棄物", "提升能源浪費", "增加污染"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "再生 PET 可減少原生塑料與碳排。"
+    },
+    {
+      "id": 38,
+      "question": "提高生產效率同時節能屬於？",
+      "options": ["環境永續", "浪費能源", "增加污染", "降低效率"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "高效率製程通常伴隨能源使用降低。"
+    },
+    {
+      "id": 39,
+      "question": "植樹活動可達成？",
+      "options": ["碳吸收與生物多樣性提升", "增加空污", "減少綠地", "破壞環境"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "植樹可涵養水源、吸碳並增進生態。"
+    },
+    {
+      "id": 40,
+      "question": "企業辦理災害演練主要目的為？",
+      "options": ["提升安全與應變能力", "製造恐慌", "浪費時間", "增加成本"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "災害演練提升企業韌性與員工安全。"
+    },
+  
+    {
+      "id": 41,
+      "question": "節能燈泡相較於一般燈泡的優點是？",
+      "options": ["更省電", "更耗能", "壽命更短", "更熱"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "LED 節能燈泡能耗低、壽命長。"
+    },
+    {
+      "id": 42,
+      "question": "用電高峰避免大量使用電力設備可？",
+      "options": ["減少電網負荷", "增加跳電風險", "提高電價", "造成污染"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "避開尖峰用電可提升電力系統穩定性。"
+    },
+    {
+      "id": 43,
+      "question": "企業推動職安措施屬於？",
+      "options": ["社會面（S）", "環境面（E）", "治理面（G）", "財務面"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "職安屬員工福祉議題。"
+    },
+    {
+      "id": 44,
+      "question": "減少食物浪費可帶來什麼好處？",
+      "options": ["降低碳排與廢棄物", "增加垃圾量", "提高成本", "使污染變嚴重"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "食物生產需大量能源與水資源，減少浪費可減碳。"
+    },
+    {
+      "id": 45,
+      "question": "購買在地食品可以？",
+      "options": ["降低運輸碳排", "增加碳排", "讓食物更不新鮮", "破壞生態"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "食物里程越短，運輸排放越低。"
+    },
+    {
+      "id": 46,
+      "question": "企業誠信經營屬於 ESG 哪一面向？",
+      "options": ["治理（G）", "環境（E）", "社會（S）", "財務"],
+      "answer": "A",
+      "category": "Governance",
+      "explanation": "誠信與法遵是治理面最重要項目之一。"
+    },
+    {
+      "id": 47,
+      "question": "推動多元與平等的職場文化屬於？",
+      "options": ["社會（S）", "環境", "治理", "財務"],
+      "answer": "A",
+      "category": "Social",
+      "explanation": "多元平等與員工照顧屬於社會面。"
+    },
+    {
+      "id": 48,
+      "question": "企業自願揭露永續績效的好處是？",
+      "options": ["提升信任與透明度", "增加疑慮", "降低企業形象", "讓資訊不清楚"],
+      "answer": "A",
+      "category": "ESG",
+      "explanation": "透明揭露能讓利害關係人更信任企業。"
+    },
+    {
+      "id": 49,
+      "question": "企業使用環保材料能達成？",
+      "options": ["減少環境衝擊", "增加污染", "浪費資源", "提升碳排"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "環保材料可減少生產過程和廢棄物的環境影響。"
+    },
+    {
+      "id": 50,
+      "question": "以下哪種行為有助於永續環境？",
+      "options": ["落實垃圾分類", "亂丟垃圾", "製造大量廢棄物", "任意排放廢水"],
+      "answer": "A",
+      "category": "Environment",
+      "explanation": "垃圾分類是達成資源循環、減少汙染的重要步驟。"
+    },
+    {
+      "id": 51,
+      "question": "宏全在推動永續發展中，使用哪種方式來減少生產過程的能源消耗？",
+      "options": {
+        "A": "導入高耗能設備",
+        "B": "採用節能環保設備",
+        "C": "增加生產線數量",
+        "D": "延長生產時間"
+      },
+      "answer": "B",
+      "explanation": "宏全積極導入節能環保設備，降低生產過程的能源消耗，符合永續發展策略。",
+      "category": "環境"
+    },
+    {
+      "id": 52,
+      "question": "下列何者屬於宏全社會關懷行動的一部分？",
+      "options": {
+        "A": "員工健康促進計畫",
+        "B": "志工服務",
+        "C": "捐贈助學金",
+        "D": "以上皆是"
+      },
+      "answer": "D",
+      "explanation": "宏全透過多角多元的社會公益行動，包括志工服務、捐贈助學金及員工健康促進計畫，展現企業社會責任。",
+      "category": "社會"
+    },
+    {
+      "id": 53,
+      "question": "宏全在包裝研發中，使用哪種材料作為永續包材研發的基礎？",
+      "options": {
+        "A": "PVC",
+        "B": "HDPE",
+        "C": "rPET",
+        "D": "LDPE"
+      },
+      "answer": "C",
+      "explanation": "宏全依據衛生福利部規定，採用 rPET 再製酯粒作為永續包材研發基礎，以降低環境影響。",
+      "category": "環境"
+    },
+    {
+      "id": 54,
+      "question": "下列何種策略屬於負碳技術？",
+      "options": {
+        "A": "森林碳匯",
+        "B": "海洋碳匯",
+        "C": "土壤碳匯",
+        "D": "循環經濟"
+      },
+      "answer": "D",
+      "explanation": "負碳技術包括碳捕集與循環經濟等措施，而森林、海洋、土壤碳匯屬於自然碳匯。",
+      "category": "環境"
+    },
+    {
+      "id": 55,
+      "question": "宏全投入六大核心資本中，『透過源頭管理、降低自然資源耗用』屬於哪一類？",
+      "options": {
+        "A": "社會與關係",
+        "B": "自然",
+        "C": "智慧",
+        "D": "製造"
+      },
+      "answer": "B",
+      "explanation": "六大核心資本包括財務、製造、智慧、人力、自然、社會與關係，其中透過源頭管理、降低自然資源耗用屬於自然資本。",
+      "category": "環境"
+    }
+  ]
+  
